@@ -14,6 +14,7 @@
 #include <stdint.h>
 
 #include "xmega_timer/Bit.h"
+#include "xmega_timer/Error.h"
 #include "xmega_timer/Result.h"
 #include "xmega_timer/Status.h"
 #include "xmega_timer/Utility/array.h"

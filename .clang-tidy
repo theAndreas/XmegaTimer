@@ -43,7 +43,7 @@ Checks: >
   -readability-math-missing-parentheses,
   -readability-named-parameter,
   -cppcoreguidelines-pro-type-union-access
-# house-*: the checks of our own, in tools/lib/tidy_module/; tools/tidy.sh loads them. Without
+# house-*: the checks of our own, in tools/lib/tidy/tidy_module/; tools/tidy.sh loads them. Without
 #   the module, as in clangd, the name matches nothing. house-bitwise-in-bit-class takes the
 #   bit class to be any class named Bit (docs/CodingStyle.md H-9); a project whose class has
 #   another name sets house-bitwise-in-bit-class.BitClasses below, names separated by `;`.
@@ -73,7 +73,8 @@ Checks: >
 #   <cstdint>, only <stdint.h>.
 # modernize-return-braced-init-list: `return Error();` says what is returned, `return {};`
 #   hides it.
-# modernize-use-trailing-return-type: Google puts the return type in front.
+# modernize-use-trailing-return-type: Google puts the return type in front, as CodingStyle FN-17
+#   does; a trailing one only where the type needs a parameter, by review.
 # readability-identifier-length: Google allows `f` or `a` and `b` where the scope is a few
 #   lines.
 # readability-math-missing-parentheses: house-operator-precedence holds MISRA C++:2023 Rule 8.0.1
@@ -185,6 +186,9 @@ CheckOptions:
   # cores/xmega/ of XMegaForArduino's, where Serial comes from. And
   # avr/common.h, which <avr/io.h> includes as well, for the registers every
   # AVR has, SREG and the stack pointer among them.
+  # house-unused-core-include reads this list as well: an include of a header
+  # it names, which this check leaves out, used or not, is reported where the
+  # file names nothing that a header of the list declares.
   misc-include-cleaner.IgnoreHeaders: '.*/cores/[^/]+/.*;.*/variants/.*;.*/avr/io[^/]*\.h;.*/avr/common\.h'
   # Google's names, which readability-identifier-naming checks only once it is told them; the
   # same block in every project, so that every project names alike. Two exceptions Google
