@@ -3,10 +3,11 @@
 #
 # The tests on the host: the library against a mock of the Arduino core, on GoogleTest. The
 # library is built as gnu++11, as avr-gcc builds it for Arduino; only the tests are C++17,
-# which GoogleTest needs. The warnings and the presets' instrumentation come from
-# cmake/checks.cmake.
+# which GoogleTest needs; the presets cxx20 and clang-cxx20 build all of it as C++20. The
+# warnings and the presets' instrumentation come from cmake/checks.cmake.
 #
 #   cmake --workflow --preset default    # the tests
+#   make cxx20                           # the tests as C++20, by GCC and by clang
 #   cmake --workflow --preset sanitize   # under ASan and UBSan
 #   tools/coverage.sh                    # the tests, and what they reach
 
@@ -19,6 +20,20 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 include(cmake/checks.cmake)
 find_package(GTest REQUIRED)
 include(GoogleTest)
+
+# The standards of the build on the host: the library as gnu++11, the tests as C++17, and what
+# must not compile or must warn in both; or, under the presets cxx20 and clang-cxx20, all of it
+# as C++20, which removes and changes what C++17 still allows, as an increment of a volatile or a
+# reversed operator==.
+if(XMEGATIMER_CXX20)
+  set(library_standard gnu++20)
+  set(test_standard cxx_std_20)
+  set(check_standards c++20)
+else()
+  set(library_standard gnu++11)
+  set(test_standard cxx_std_17)
+  set(check_standards gnu++11 c++17)
+endif()
 
 # Recursive, as a module has a folder of its own (docs/CodingStyle.md F-12). A test is named as
 # the class it tests and Test, or a family of functions and _test (Testing.md TS-5); the mock
@@ -37,12 +52,12 @@ function(add_variant name)
   add_library(xmega_timer_${name} STATIC ${library_sources} test/mock/avr/io.cpp)
   target_include_directories(xmega_timer_${name} PUBLIC src test/mock)
   target_compile_definitions(xmega_timer_${name} PUBLIC F_CPU=32000000uL ${arg_DEFINES})
-  target_compile_options(xmega_timer_${name} PRIVATE -std=gnu++11 ${CHECK_WARNINGS}
+  target_compile_options(xmega_timer_${name} PRIVATE -std=${library_standard} ${CHECK_WARNINGS}
                                                   ${CHECK_INSTRUMENT})
   target_link_options(xmega_timer_${name} PUBLIC ${CHECK_INSTRUMENT})
 
   add_executable(xmega_timer_test_${name} ${test_sources})
-  target_compile_features(xmega_timer_test_${name} PRIVATE cxx_std_17)
+  target_compile_features(xmega_timer_test_${name} PRIVATE ${test_standard})
   # The root, so that a test includes its helpers as "test/...", as Google wants an include
   # to name the directory.
   target_include_directories(xmega_timer_test_${name} PRIVATE ${CMAKE_SOURCE_DIR})
@@ -59,7 +74,7 @@ add_variant(default)
 # TCC4, which the core's tone() and analogWrite() use, switched on: its four channels.
 add_variant(tcc4 DEFINES XMEGATIMER_USE_TCC4=1)
 
-add_compile_fail_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_fail STANDARDS gnu++11 c++17
+add_compile_fail_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_fail STANDARDS ${check_standards}
                        INCLUDES ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/test/mock)
-add_compile_warn_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_warn STANDARDS gnu++11 c++17
+add_compile_warn_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_warn STANDARDS ${check_standards}
                        INCLUDES ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/test/mock)
