@@ -10,7 +10,7 @@
 # tools/project.sh.
 #
 # A target is a board or chip the project is compiled for, by one build system: arduino-cli,
-# cmake or platformio, whose functions are in tools/lib/arduino_cli.sh, cmake.sh and
+# cmake or platformio, whose functions are in tools/lib/build_systems/arduino_cli.sh, cmake.sh and
 # platformio.sh. A script that
 # works on the targets walks TARGETS and calls select_target() for each, which sets the settings
 # of TARGET_SETTINGS to that target's; a project of one target need not name it. It then calls
@@ -93,15 +93,58 @@ readonly TARGET_SETTINGS=(BUILD_SYSTEM CMAKE_TOOLCHAIN CMAKE_DEFINES PIO_DIR PIO
 PROJECT_SETTINGS="$(declare -p "${TARGET_SETTINGS[@]}" | sed 's/^declare /declare -g /')"
 readonly PROJECT_SETTINGS
 
-# shellcheck source=tools/lib/arduino_cli.sh
-source "${ROOT_DIR}/tools/lib/arduino_cli.sh"
-# shellcheck source=tools/lib/cmake.sh
-source "${ROOT_DIR}/tools/lib/cmake.sh"
-# shellcheck source=tools/lib/platformio.sh
-source "${ROOT_DIR}/tools/lib/platformio.sh"
+# shellcheck source=tools/lib/build_systems/arduino_cli.sh
+source "${ROOT_DIR}/tools/lib/build_systems/arduino_cli.sh"
+# shellcheck source=tools/lib/build_systems/cmake.sh
+source "${ROOT_DIR}/tools/lib/build_systems/cmake.sh"
+# shellcheck source=tools/lib/build_systems/platformio.sh
+source "${ROOT_DIR}/tools/lib/build_systems/platformio.sh"
 
 err() {
   echo "$*" >&2
+}
+
+# Prints the warnings of a build's output that lie in a file of the project's own: one whose path
+# lies in the repository and in no hidden folder of it, as .pio/, where PlatformIO keeps the
+# libraries it fetches. The core of a board, the libraries that come with it and those installed
+# beside it lie outside, and are not the project's to fix. Both sides are compared as real paths,
+# so that a checkout reached through a symbolic link loses none. A conversion in a macro of the
+# core, as bitWrite(), is reported where the macro is defined and so left out as well.
+# Arguments:
+#   output: what the build printed
+#   base: the folder a relative path is relative to
+#   unlocated: 1 to print as well a warning with no file and line, as cc1plus gives of an option,
+#              which a build of the project's own flags may have caused
+own_warnings() {
+  local output="$1"
+  local base="$2"
+  local unlocated="$3"
+  local root
+  root="$(realpath -m "${ROOT_DIR}")"
+  local line
+  local path
+  local inside
+  while IFS= read -r line; do
+    if [[ ! "${line}" =~ ^([^:[:space:]]+):[0-9]+:([0-9]+:)?\ warning: ]]; then
+      if ((unlocated)) && [[ "${line}" == *"warning:"* ]]; then
+        echo "${line}"
+      fi
+      continue
+    fi
+    path="${BASH_REMATCH[1]}"
+    if [[ "${path}" != /* ]]; then
+      path="${base}/${path}"
+    fi
+    path="$(realpath -m "${path}")"
+    if [[ "${path}" != "${root}"/* ]]; then
+      continue
+    fi
+    inside="/${path#"${root}"/}"
+    if [[ "${inside}" == */.* ]]; then
+      continue
+    fi
+    echo "${line}"
+  done <<< "${output}"
 }
 
 # Runs a command that downloads, and again where it fails: a server resets a connection at times,
