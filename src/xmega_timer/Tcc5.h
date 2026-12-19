@@ -98,7 +98,7 @@ using Tcc5 = Timer<Tcc5Traits>;
  * \brief TCC5, the one Timer of the TC5 of port C.
  *
  * Made when compiling, by the constexpr constructor of Timer, so that it needs
- * no code at start (CodingStyle M-5).
+ * no code at start (coding-style.md M-5).
  */
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables,bugprone-dynamic-static-initializers)
 extern Tcc5 tcc5;

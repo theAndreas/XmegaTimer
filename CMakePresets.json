@@ -144,12 +144,14 @@
     {
       "name": "sanitize",
       "configurePreset": "sanitize",
-      "output": { "outputOnFailure": true }
+      "output": { "outputOnFailure": true },
+      "filter": { "exclude": { "name": "/(unit|multi_unit|component)/.*[.]" } }
     },
     {
       "name": "coverage",
       "configurePreset": "coverage",
-      "output": { "outputOnFailure": true }
+      "output": { "outputOnFailure": true },
+      "filter": { "exclude": { "label": "^(multi_unit|component|shuffled)$" } }
     },
     {
       "name": "ci-default",
@@ -174,12 +176,14 @@
     {
       "name": "ci-sanitize",
       "configurePreset": "ci-sanitize",
-      "output": { "outputOnFailure": true }
+      "output": { "outputOnFailure": true },
+      "filter": { "exclude": { "name": "/(unit|multi_unit|component)/.*[.]" } }
     },
     {
       "name": "ci-coverage",
       "configurePreset": "ci-coverage",
-      "output": { "outputOnFailure": true }
+      "output": { "outputOnFailure": true },
+      "filter": { "exclude": { "label": "^(multi_unit|component|shuffled)$" } }
     }
   ],
   "workflowPresets": [

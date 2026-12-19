@@ -6,7 +6,7 @@
  * \brief Single bits and groups of bits of an unsigned integer.
  *
  * The one place where the library's bits are read and written by bitwise
- * operators (docs/CodingStyle.md H-9). Two ways in, for two kinds of value. A
+ * operators (docs/coding-style.md H-9). Two ways in, for two kinds of value. A
  * value that is kept, as a row of LEDs or a set of options, is held in a Bit
  * and indexed like an array: `bits[column] = true`. A value that is only
  * passed through, as a register, a byte read off a bus or a field of a stored
@@ -198,7 +198,7 @@ class Bit {
    *        the masks of its parts.
    *
    * What a `|` of named masks does in a `constexpr`, the one place it may
-   * stand outside this class (docs/CodingStyle.md H-9); this anywhere.
+   * stand outside this class (docs/coding-style.md H-9); this anywhere.
    *
    * \code{.cpp}
    * uint8_t const fault{Bit<uint8_t>::Combine(kOverheat, kUndervoltage)};
