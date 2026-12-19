@@ -108,10 +108,10 @@ char const* ParameterFault(Kind kind, clang::QualType parameter) {
 
 // What the check found on one function.
 struct Faults {
-  bool lacks_qualifier{false};  // an assignment without `&`
-  bool rvalue_qualifier{false};  // an assignment with `&&`
-  bool lacks_noexcept{false};    // a move without any exception specification
-  bool other_noexcept{false};    // a move with noexcept(false) or throw()
+  bool lacks_qualifier{false};  // An assignment without `&`
+  bool rvalue_qualifier{false};  // An assignment with `&&`
+  bool lacks_noexcept{false};    // A move without any exception specification
+  bool other_noexcept{false};    // A move with noexcept(false) or throw()
   char const* parameter{nullptr};
 
   bool Any() const {
@@ -239,12 +239,12 @@ void CopyMoveSignatureCheck::check(
   std::string const name{member->getParent()->getName().str()};
   if (fix) {
     diag(member->getLocation(),
-         "%0 of '%1' %2 (CodingStyle C-17, MISRA C++:2023 15.0.2)")
+         "%0 of '%1' %2 (coding-style.md C-17, MISRA C++:2023 15.0.2)")
         << NameOf(kind) << name << faults.Text() << *fix;
     return;
   }
   diag(member->getLocation(),
-       "%0 of '%1' %2; write it as '%3' (CodingStyle C-17, MISRA C++:2023 "
+       "%0 of '%1' %2; write it as '%3' (coding-style.md C-17, MISRA C++:2023 "
        "15.0.2)")
       << NameOf(kind) << name << faults.Text() << SignatureOf(kind, name);
 }

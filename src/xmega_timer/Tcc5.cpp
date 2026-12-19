@@ -10,7 +10,7 @@
 namespace xmega_timer {
 
 // The one timer, which its interrupt reaches, made when compiling by the
-// constexpr constructor (CodingStyle M-5).
+// constexpr constructor (coding-style.md M-5).
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables): M-5
 Tcc5 tcc5;
 

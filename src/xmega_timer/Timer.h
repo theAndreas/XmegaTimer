@@ -113,7 +113,7 @@ class Timer {
   /*!
    * \brief Makes a timer that is not begun.
    *
-   * When compiling, so that tcc4 and tcc5 need no code at start (CodingStyle
+   * When compiling, so that tcc4 and tcc5 need no code at start (coding-style.md
    * M-5).
    */
   constexpr Timer() = default;
@@ -376,7 +376,7 @@ class Timer {
   PrescalerIndex prescaler_{0u};
   // Read by the interrupt, written in an ATOMIC_BLOCK, whose memory barrier
   // keeps the write where it stands; the interrupt reads it anew each time it
-  // runs. Not volatile (CodingStyle H-6): a volatile member would make Timer
+  // runs. Not volatile (coding-style.md H-6): a volatile member would make Timer
   // no literal type, and tcc4 and tcc5 would need code at start (M-5).
   Callback callback_{nullptr};
   // What PER and the compare channels are meant to hold. Kept here rather than

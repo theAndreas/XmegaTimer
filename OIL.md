@@ -104,7 +104,7 @@ API changes.
 
 The code from before the template went with it: `src/` holds only `XmegaTimer.h`, and the
 library lies in `src/xmega_timer/`, where the timer reads and writes every bit through `Bit`
-(CodingStyle H-9) and `StandardTypes.h` with its `readBitGroup()` and `writeBitGroup()` is gone.
+(coding-style.md H-9) and `StandardTypes.h` with its `readBitGroup()` and `writeBitGroup()` is gone.
 Before `Begin()` a call refuses with `Error::kNotBegun` or does nothing, as the timer may still be
 the core's; in 0.1.0 most of them wrote into it.
 
