@@ -85,7 +85,7 @@ INSTANTIATE_TEST_SUITE_P(
 
 TEST(StatusTest, HasATextForAByteThatIsNoError) {
   // A byte that is none of the values of Error, as one read from memory may
-  // be (CodingStyle T-15).
+  // be (coding-style.md T-15).
   // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
   Status const status{static_cast<Error>(200)};
 

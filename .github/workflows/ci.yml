@@ -7,8 +7,8 @@
 #   tests          the tests on the host, by GCC, also under ASan and UBSan, and what they reach
 #                  of src/ into the job's summary
 #   clang          the same tests by clang, which warns about other things than GCC
-#   cxx20          the same tests as C++20, by GCC and by clang, as a newer toolchain builds the
-#                  code than the C++11 or C++17 of the other jobs
+#   cxx20          the same tests as C++20, by GCC and by clang in a job each, as a newer
+#                  toolchain builds the code than the C++11 or C++17 of the other jobs
 #   examples       SelfCheck in simavr, and every example for every target and variant, without a
 #                  warning; flash and RAM into the job's summary; the deepest stack of each on an
 #                  AVR that CMake builds
@@ -16,13 +16,17 @@
 #
 # Every job carries a timeout-minutes well above what it takes, for a job that has stopped
 # making progress; the apt installs go through .github/actions/apt-install, which caches the
-# packages and retries a mirror that has slowed to a trickle. This file comes from the template;
-# a job of the project's own goes into a workflow of its own, so that `copier update` merges
-# nothing into it.
+# packages and retries a mirror that has slowed to a trickle. The jobs that build on the host keep
+# ccache's cache between runs through .github/actions/ccache, so that a run compiles what changed
+# rather than every test again. This file comes from the template; a job of the project's own
+# goes into a workflow of its own, so that `copier update` merges nothing into it.
 name: CI
 
 on:
   pull_request:
+  # Started by hand as well: the action pins-pull-request starts it on the branch of its pull
+  # request, which the workflow's token opens and GitHub runs no workflow for.
+  workflow_dispatch:
   push:
     branches: [main, master]
   # So that release.yml runs this file rather than repeat it: a release is then something the
@@ -65,11 +69,21 @@ jobs:
         run: make lint
 
   tests:
-    name: Host tests
+    name: ${{ matrix.name }}
     runs-on: ubuntu-26.04
-    # three builds and three runs of every test, by GCC, under the sanitizers and with
-    # coverage, which grow with the tests a project has
-    timeout-minutes: 30
+    # A build and a run of the tests each, which grow with the tests a project has; side by side,
+    # as none needs another and one after the other they took the sum of their times.
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Host tests
+            check: tests
+          - name: Host tests under ASan and UBSan
+            check: sanitize
+          - name: Coverage
+            check: coverage
     steps:
       - uses: actions/checkout@v7
         with:
@@ -78,21 +92,24 @@ jobs:
       - name: Install the toolchain
         uses: ./.github/actions/apt-install
         with:
-          packages: cmake ninja-build libgtest-dev
+          packages: cmake ninja-build ccache libgtest-dev
           # And the project's own, as its dev container has them.
           file: .devcontainer/apt-packages.txt
 
+      - uses: ./.github/actions/ccache
+        with:
+          key: ${{ matrix.check }}
+
       # gcovr, for the coverage.
-      - uses: ./.github/actions/uv-sync
+      - if: matrix.check == 'coverage'
+        uses: ./.github/actions/uv-sync
 
-      - name: Tests
-        run: make tests
+      - name: make ${{ matrix.check }}
+        run: make ${{ matrix.check }}
 
-      - name: Tests under ASan and UBSan
-        run: make sanitize
-
-      - name: Coverage
-        run: make coverage
+      # Also when the tests failed, so that the next run need not compile it all again.
+      - if: ${{ !cancelled() }}
+        uses: ./.github/actions/ccache-save
 
   clang:
     name: Host tests by clang
@@ -106,18 +123,35 @@ jobs:
       - name: Install the toolchain
         uses: ./.github/actions/apt-install
         with:
-          packages: cmake ninja-build libgtest-dev clang
+          packages: cmake ninja-build ccache libgtest-dev clang
           # And the project's own, as its dev container has them.
           file: .devcontainer/apt-packages.txt
+
+      - uses: ./.github/actions/ccache
+        with:
+          key: clang
 
       - name: Tests
         run: make clang
 
+      # Also when the tests failed, so that the next run need not compile it all again.
+      - if: ${{ !cancelled() }}
+        uses: ./.github/actions/ccache-save
+
   cxx20:
-    name: Host tests in C++20
+    name: ${{ matrix.name }}
     runs-on: ubuntu-26.04
-    # two builds and two runs of every test, by GCC and by clang
-    timeout-minutes: 20
+    # A build and a run of every test each; side by side, as one after the other in one job they
+    # took the sum of their times, and the longest of all jobs.
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Host tests in C++20 by GCC
+            check: cxx20-gcc
+          - name: Host tests in C++20 by clang
+            check: cxx20-clang
     steps:
       - uses: actions/checkout@v7
         with:
@@ -126,12 +160,20 @@ jobs:
       - name: Install the toolchain
         uses: ./.github/actions/apt-install
         with:
-          packages: cmake ninja-build libgtest-dev clang
+          packages: cmake ninja-build ccache libgtest-dev clang
           # And the project's own, as its dev container has them.
           file: .devcontainer/apt-packages.txt
 
-      - name: Tests
-        run: make cxx20
+      - uses: ./.github/actions/ccache
+        with:
+          key: ${{ matrix.check }}
+
+      - name: make ${{ matrix.check }}
+        run: make ${{ matrix.check }}
+
+      # Also when the tests failed, so that the next run need not compile it all again.
+      - if: ${{ !cancelled() }}
+        uses: ./.github/actions/ccache-save
 
   examples:
     name: Examples

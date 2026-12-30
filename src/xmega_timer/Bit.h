@@ -6,7 +6,7 @@
  * \brief Single bits and groups of bits of an unsigned integer.
  *
  * The one place where the library's bits are read and written by bitwise
- * operators (docs/CodingStyle.md H-9). Two ways in, for two kinds of value. A
+ * operators (docs/coding-style.md H-9). Two ways in, for two kinds of value. A
  * value that is kept, as a row of LEDs or a set of options, is held in a Bit
  * and indexed like an array: `bits[column] = true`. A value that is only
  * passed through, as a register, a byte read off a bus or a field of a stored
@@ -105,10 +105,12 @@ class Bit {
     // `bits[3] = bits[4]` assigns to the temporary that operator[] returns:
     // NOLINTNEXTLINE(bugprone-unhandled-self-assignment,cert-oop54-cpp,house-copy-move-signature)
     Reference& operator=(Reference const& other) {
-      // Not = default, which would point value_ at the integer of other and
-      // leave both bits as they were. No test of this == &other, which the
-      // check asks for: nothing is released, and a Reference assigned to
-      // itself reads its bit and writes it back unchanged, as a test shows.
+      /*
+       * Not = default, which would point value_ at the integer of other and
+       * leave both bits as they were. No test of this == &other, which the
+       * check asks for: nothing is released, and a Reference assigned to
+       * itself reads its bit and writes it back unchanged, as a test shows.
+       */
       return *this = static_cast<bool>(other);
     }
 
@@ -137,9 +139,11 @@ class Bit {
     }
 
    private:
-    // A pointer, not a reference_wrapper as FN-15 asks: the skeleton brings
-    // none, and a Reference is made only by operator[], from an integer, so
-    // that it is never null.
+    /*
+     * A pointer, not a reference_wrapper as FN-15 asks: the skeleton brings
+     * none, and a Reference is made only by operator[], from an integer, so
+     * that it is never null.
+     */
     Integer* value_;
     uint8_t position_;
   };
@@ -198,7 +202,7 @@ class Bit {
    *        the masks of its parts.
    *
    * What a `|` of named masks does in a `constexpr`, the one place it may
-   * stand outside this class (docs/CodingStyle.md H-9); this anywhere.
+   * stand outside this class (docs/coding-style.md H-9); this anywhere.
    *
    * \code{.cpp}
    * uint8_t const fault{Bit<uint8_t>::Combine(kOverheat, kUndervoltage)};

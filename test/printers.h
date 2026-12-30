@@ -1,9 +1,11 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// How GoogleTest prints an Error and a Status that an expectation did not
-// meet: by the text the library has for it, rather than as the bytes of an
-// object.
+
+/*
+ * How GoogleTest prints an Error and a Status that an expectation did not
+ * meet: by the text the library has for it, rather than as the bytes of an
+ * object.
+ */
 
 #ifndef XMEGATIMER_TEST_PRINTERS_H_
 #define XMEGATIMER_TEST_PRINTERS_H_

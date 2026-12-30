@@ -1,9 +1,11 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// What every test of a timer starts from: a process of its own, as each timer
-// is a global object that Begin() takes once, the registers of the mock as
-// after a reset, and two callbacks that count their calls.
+
+/*
+ * What every test of a timer starts from: a process of its own, as each timer
+ * is a global object that Begin() takes once, the registers of the mock as
+ * after a reset, and two callbacks that count their calls.
+ */
 
 #ifndef XMEGATIMER_TEST_FIXTURE_H_
 #define XMEGATIMER_TEST_FIXTURE_H_

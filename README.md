@@ -111,7 +111,7 @@ Not yet run on hardware.
 
 XmegaTimer is built and checked as the projects made from
 [embedded-cpp-template](https://github.com/theAndreas/embedded-cpp-template) are: `make` lists
-every build and check, `make check` is what CI runs. [OIL.md](https://github.com/theAndreas/XmegaTimer/blob/main/OIL.md) is what is planned, and
+every build and check, `make check` is what CI runs. [docs/oil.md](https://github.com/theAndreas/XmegaTimer/blob/main/docs/oil.md) is what is planned, and
 [AGENTS.md](https://github.com/theAndreas/XmegaTimer/blob/main/AGENTS.md) what a contributor has to know.
 
 ## Licence

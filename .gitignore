@@ -3,6 +3,8 @@ build/
 # where UV_PROJECT_ENVIRONMENT names its own.
 .venv/
 .venv-devcontainer/
+# What Python compiles of a script that another imports, as doc_form.py imports comment_case.py.
+__pycache__/
 # What PlatformIO keeps beside a platformio.ini, its libraries among it; the builds go to build/.
 .pio/
 # A dev container variant of the site, such as one on an internal base image, see
@@ -11,3 +13,16 @@ build/
 # The lock file VS Code writes beside a devcontainer.json: the shared feature is local, and the
 # official ones it depends on follow their major version, as .devcontainer/README.md says.
 /.devcontainer/*/devcontainer-lock.json
+# What grim install writes from grimoire.lock into each agent client's folder; the lock is what is
+# kept. A skill, an agent or a rule of the project's own beside them is not ignored.
+/.grimoire/
+/.agents/skills/implementation-loop/
+/.claude/skills/implementation-loop/
+/.claude/agents/fresh-reviewer.md
+/.claude/rules/no-ai-attribution.md
+/.codex/agents/fresh-reviewer.toml
+/.opencode/agents/fresh-reviewer.md
+/.opencode/skills/implementation-loop/
+/.opencode/rules/no-ai-attribution.md
+# Where grim arms a hook for Claude Code, and what Claude Code grants for this clone alone.
+/.claude/settings.local.json

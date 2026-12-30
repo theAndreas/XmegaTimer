@@ -35,8 +35,8 @@ else()
   set(check_standards gnu++11 c++17)
 endif()
 
-# Recursive, as a module has a folder of its own (docs/CodingStyle.md F-12). A test is named as
-# the class it tests and Test, or a family of functions and _test (Testing.md TS-5); the mock
+# Recursive, as a module has a folder of its own (docs/coding-style.md F-12). A test is named as
+# the class it tests and Test, or a family of functions and _test (testing.md TS-5); the mock
 # and the cases of what must not compile or must warn are no tests of their own.
 file(GLOB_RECURSE library_sources CONFIGURE_DEPENDS src/xmega_timer/*.cpp)
 file(GLOB_RECURSE test_sources CONFIGURE_DEPENDS test/*Test.cpp test/*_test.cpp)

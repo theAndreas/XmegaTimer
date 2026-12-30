@@ -22,8 +22,8 @@ namespace internal {
  * member, as std::array is: so it is an aggregate, and `{}` makes every
  * element 0.
  *
- * \tparam Element the type of the elements
- * \tparam Size the number of elements, at least 1
+ * \tparam Element The type of the elements
+ * \tparam Size The number of elements, at least 1
  *
  * \stddiff Only size() and operator[]: what XmegaTimer uses. No array of no
  *          elements.
@@ -47,7 +47,7 @@ struct array {
 
   /*!
    * \brief Returns the element at `index`, unchecked.
-   * \param[in] index the position, from 0
+   * \param[in] index The position, from 0
    * \pre `index` < `Size`; beyond the end the access is undefined.
    */
   Element& operator[](size_t index) { return elements[index]; }

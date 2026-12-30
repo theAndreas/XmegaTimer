@@ -1,7 +1,7 @@
 # The reference on GitHub Pages, from the Doxygen blocks of src/ and the README as its main
 # page. Only what differs from Doxygen's defaults is set. Built and checked by tools/docs.sh,
 # which fails on a warning, see there which; published by .github/workflows/docs.yml. How a
-# block is written is in docs/Documentation.md.
+# block is written is in docs/documentation.md.
 
 PROJECT_NAME           = XmegaTimer
 PROJECT_BRIEF          = "Periodic interrupt and PWM on the 16-bit timers TC4 and TC5 of the ATxmega E5."
@@ -9,7 +9,11 @@ OUTPUT_DIRECTORY       = build/docs
 
 # The examples are not read: they are sketches, not reference, and the README links them. The
 # style guide and the dev container's README are pages, as the README links them too.
-INPUT                  = README.md docs/Documentation.md .devcontainer/README.md src
+INPUT                  = README.md docs/documentation.md .devcontainer/README.md src
+# A README.md in a folder is a page of its own, as the README links it. Doxygen takes it for the
+# documentation of its folder by default, so .devcontainer/README.md was titled ".devcontainer
+# Directory Reference", among the files rather than the pages.
+IMPLICIT_DIR_DOCS      = NO
 RECURSIVE              = YES
 FILE_PATTERNS          = *.h *.md
 USE_MDFILE_AS_MAINPAGE = README.md

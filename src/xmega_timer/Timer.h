@@ -113,8 +113,8 @@ class Timer {
   /*!
    * \brief Makes a timer that is not begun.
    *
-   * When compiling, so that tcc4 and tcc5 need no code at start (CodingStyle
-   * M-5).
+   * When compiling, so that tcc4 and tcc5 need no code at start
+   * (coding-style.md M-5).
    */
   constexpr Timer() = default;
 
@@ -374,15 +374,19 @@ class Timer {
 
   State state_{State::kNotBegun};
   PrescalerIndex prescaler_{0u};
-  // Read by the interrupt, written in an ATOMIC_BLOCK, whose memory barrier
-  // keeps the write where it stands; the interrupt reads it anew each time it
-  // runs. Not volatile (CodingStyle H-6): a volatile member would make Timer
-  // no literal type, and tcc4 and tcc5 would need code at start (M-5).
+  /*
+   * Read by the interrupt, written in an ATOMIC_BLOCK, whose memory barrier
+   * keeps the write where it stands; the interrupt reads it anew each time it
+   * runs. Not volatile (coding-style.md H-6): a volatile member would make
+   * Timer no literal type, and tcc4 and tcc5 would need code at start (M-5).
+   */
   Callback callback_{nullptr};
-  // What PER and the compare channels are meant to hold. Kept here rather than
-  // read back from the registers, because a value on its way through a buffer
-  // register is not in them until BOTTOM, and because a duty is a share of the
-  // period that has to be applied again when it changes.
+  /*
+   * What PER and the compare channels are meant to hold. Kept here rather than
+   * read back from the registers, because a value on its way through a buffer
+   * register is not in them until BOTTOM, and because a duty is a share of the
+   * period that has to be applied again when it changes.
+   */
   uint16_t top_{internal::kLargestTop};
   internal::array<uint16_t, Traits::kChannelCount> duties_{};
 };
