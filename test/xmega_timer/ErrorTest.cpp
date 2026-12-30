@@ -28,7 +28,7 @@ TEST(ErrorTest, PutsACodeIntoItsGroup) {
   utl::Error const error{Error::kPeriodOutOfRange};
 
   EXPECT_EQ(error.group(), utl::ErrorGroup{kErrorGroup});
-  EXPECT_EQ(error.code(), 4u);
+  EXPECT_EQ(error.code(), 6u);
 }
 
 TEST(ErrorTest, MakesAStatusThatIsNotOk) {
@@ -47,13 +47,14 @@ TEST(ErrorTest, MakesAResultWithoutAValue) {
 }
 
 TEST(ErrorTest, PrintsTheGroupAndTheNumberWhileTheTextsAreOff) {
-  EXPECT_EQ(TextOf(Error::kPeriodOutOfRange), "xmega_timer: 4");
+  EXPECT_EQ(TextOf(Error::kPeriodOutOfRange), "xmega_timer: 6");
 }
 
 TEST(ErrorTest, HasATextForEachCodeOnceTheTextsAreOn) {
   // In the order of the codes.
-  std::array<std::string, 7> const texts{
-      "not begun",           "begun already",     "not started", "not stopped",
+  std::array<std::string, 9> const texts{
+      "not begun",           "begun already",     "running",
+      "not running",         "not started",       "not stopped",
       "period out of range", "duty out of range", "no callback"};
   ASSERT_EQ(texts.size(), static_cast<size_t>(Error::kCount));
 

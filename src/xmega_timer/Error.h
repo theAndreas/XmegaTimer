@@ -32,13 +32,15 @@ namespace xmega_timer {
  * }
  * \endcode
  *
- * An error prints as its code, `xmega_timer: 4`, and in words once the sketch
+ * An error prints as its code, `xmega_timer: 6`, and in words once the sketch
  * has called UseErrorMessages(). A call that refuses leaves the timer as it
  * was, unless its block says otherwise.
  */
 enum class Error : uint8_t {
   kNotBegun,         /*!< Begin() has not been called. */
   kBegunAlready,     /*!< Begin() has been called already. */
+  kRunning,          /*!< The timer runs already. */
+  kNotRunning,       /*!< The timer does not run. */
   kNotStarted,       /*!< Begun, but not started by Start(). */
   kNotStopped,       /*!< The timer was not stopped by Stop(). */
   kPeriodOutOfRange, /*!< The period is not in range, see SetPeriod(). */
@@ -76,7 +78,7 @@ constexpr utl::ErrorTable<Error> const& GetErrorTable(Error /*code*/) {
 
 /*!
  * \brief Turns on the texts of the errors: from then on an error prints as
- *        `xmega_timer: period out of range`, not as `xmega_timer: 4`.
+ *        `xmega_timer: period out of range`, not as `xmega_timer: 6`.
  *
  * \code{.cpp}
  * void setup() {

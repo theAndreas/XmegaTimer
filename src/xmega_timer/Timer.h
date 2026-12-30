@@ -177,17 +177,22 @@ class Timer {
    * \brief Starts the timer from 0, with the period and the compare values
    *        loaded at once rather than at the first BOTTOM.
    *
-   * \return Error::kNotBegun before Begin().
+   * A stopped timer starts from 0 as well; Resume() goes on where it stopped.
+   * A running one is refused and runs on; Stop() and then Start() start it
+   * again from 0.
+   *
+   * \return Error::kNotBegun before Begin(); Error::kRunning if the timer runs.
    */
   UTL_NODISCARD utl::Status Start();
 
   /*!
    * \brief Stops the clock of the timer; the counter keeps its value.
    *
-   * Does nothing before Begin(): the timer may still be the core's then,
-   * running analogWrite().
+   * \return Error::kNotBegun before Begin(), as the timer may still be the
+   *         core's then, running analogWrite(); Error::kNotRunning if the timer
+   *         does not run. Nothing changes then.
    */
-  void Stop();
+  UTL_NODISCARD utl::Status Stop();
 
   /*!
    * \brief Lets a stopped timer go on where it stopped.

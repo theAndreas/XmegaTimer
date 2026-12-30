@@ -21,6 +21,8 @@ namespace {
 
 constexpr char kTextNotBegun[] PROGMEM = "not begun";
 constexpr char kTextBegunAlready[] PROGMEM = "begun already";
+constexpr char kTextRunning[] PROGMEM = "running";
+constexpr char kTextNotRunning[] PROGMEM = "not running";
 constexpr char kTextNotStarted[] PROGMEM = "not started";
 constexpr char kTextNotStopped[] PROGMEM = "not stopped";
 constexpr char kTextPeriodOutOfRange[] PROGMEM = "period out of range";
@@ -29,8 +31,9 @@ constexpr char kTextNoCallback[] PROGMEM = "no callback";
 
 // In the order of Error.
 constexpr auto kMessages PROGMEM{utl::make_array(
-    kTextNotBegun, kTextBegunAlready, kTextNotStarted, kTextNotStopped,
-    kTextPeriodOutOfRange, kTextDutyOutOfRange, kTextNoCallback)};
+    kTextNotBegun, kTextBegunAlready, kTextRunning, kTextNotRunning,
+    kTextNotStarted, kTextNotStopped, kTextPeriodOutOfRange,
+    kTextDutyOutOfRange, kTextNoCallback)};
 static_assert(kMessages.size() == utl::to_underlying(Error::kCount),
               "Error.cpp: a text for each code of Error");
 
