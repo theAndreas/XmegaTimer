@@ -151,21 +151,26 @@ utl::Status Timer<Traits>::Start() {
   if (state_ == State::kNotBegun) {
     return Error::kNotBegun;
   }
+  if (state_ == State::kRunning) {
+    return Error::kRunning;
+  }
   RestartCounting(ClockSelectOf(prescaler_));
   state_ = State::kRunning;
   return utl::Status::Ok();
 }
 
 template <typename Traits>
-void Timer<Traits>::Stop() {
+utl::Status Timer<Traits>::Stop() {
   // Before Begin() the timer may still be the core's, running analogWrite().
   if (state_ == State::kNotBegun) {
-    return;
+    return Error::kNotBegun;
+  }
+  if (state_ != State::kRunning) {
+    return Error::kNotRunning;
   }
   SetClockSelect(ClockSelect::kOff);
-  if (state_ == State::kRunning) {
-    state_ = State::kStopped;
-  }
+  state_ = State::kStopped;
+  return utl::Status::Ok();
 }
 
 template <typename Traits>

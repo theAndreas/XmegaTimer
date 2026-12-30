@@ -62,7 +62,7 @@ A call that can refuse returns a `utl::Status`, or a `utl::Result` where it has 
 `Read()`, and leaves the timer as it was, unless its documentation says otherwise. Before `Begin()`
 every call refuses with `Error::kNotBegun`, or does nothing where it returns nothing, as the timer
 may still be the core's then. `IsOk()` says whether it did what it was asked, a comparison with an
-`Error` why not, and `PrintTo(Serial)` prints it: as `xmega_timer: 4`, and in words once the
+`Error` why not, and `PrintTo(Serial)` prints it: as `xmega_timer: 6`, and in words once the
 sketch has called `xmega_timer::UseErrorMessages()`. A sketch that never calls it carries no
 texts. A `Result`'s value is `ValueOr(0)`, and its `status()` is compared with an error.
 

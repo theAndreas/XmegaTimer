@@ -231,7 +231,7 @@ TEST_F(TimerTest,
        SetPeriodOfAStoppedTimerKeepingItsPrescalerGoesThroughTheBuffer) {
   ASSERT_EQ(tcc5.Begin(1000u), utl::Status::Ok());
   ASSERT_EQ(tcc5.Start(), utl::Status::Ok());
-  tcc5.Stop();
+  ASSERT_EQ(tcc5.Stop(), utl::Status::Ok());
 
   EXPECT_EQ(tcc5.SetPeriod(2000u), utl::Status::Ok());
 
@@ -244,7 +244,7 @@ TEST_F(TimerTest,
 TEST_F(TimerTest, SetPeriodOfAStoppedTimerWithANewPrescalerSetsItBackStopped) {
   ASSERT_EQ(tcc5.Begin(1000u), utl::Status::Ok());
   ASSERT_EQ(tcc5.Start(), utl::Status::Ok());
-  tcc5.Stop();
+  ASSERT_EQ(tcc5.Stop(), utl::Status::Ok());
 
   EXPECT_EQ(tcc5.SetPeriod(10000u), utl::Status::Ok());
 
@@ -259,7 +259,7 @@ TEST_F(TimerTest, SetPeriodOfAStoppedTimerWithANewPrescalerLoadsTheDutyAtOnce) {
   ASSERT_EQ(tcc5.Begin(1000u), utl::Status::Ok());
   ASSERT_EQ(tcc5.EnablePwm<Channel::kA>(512u), utl::Status::Ok());
   ASSERT_EQ(tcc5.Start(), utl::Status::Ok());
-  tcc5.Stop();
+  ASSERT_EQ(tcc5.Stop(), utl::Status::Ok());
 
   EXPECT_EQ(tcc5.SetPeriod(10000u), utl::Status::Ok());
 
@@ -312,7 +312,7 @@ TEST_F(TimerTest, StartLoadsTheCompareValuesAtOnce) {
 TEST_F(TimerTest, StartOfAStoppedTimerRestartsItFromZero) {
   ASSERT_EQ(tcc5.Begin(1000u), utl::Status::Ok());
   ASSERT_EQ(tcc5.Start(), utl::Status::Ok());
-  tcc5.Stop();
+  ASSERT_EQ(tcc5.Stop(), utl::Status::Ok());
 
   EXPECT_EQ(tcc5.Start(), utl::Status::Ok());
 
@@ -325,58 +325,57 @@ TEST_F(TimerTest, StartOfAStoppedTimerRestartsItFromZero) {
 TEST_F(TimerTest, StartOfAStoppedTimerLeavesNothingToResume) {
   ASSERT_EQ(tcc5.Begin(1000u), utl::Status::Ok());
   ASSERT_EQ(tcc5.Start(), utl::Status::Ok());
-  tcc5.Stop();
+  ASSERT_EQ(tcc5.Stop(), utl::Status::Ok());
 
   EXPECT_EQ(tcc5.Start(), utl::Status::Ok());
 
   EXPECT_EQ(tcc5.Resume(), Error::kNotStopped);
 }
 
-TEST_F(TimerTest, StartOfARunningTimerRestartsItFromZero) {
+TEST_F(TimerTest, StartOfARunningTimerIsRefusedAndKeepsItCounting) {
   ASSERT_EQ(tcc5.Begin(1000u), utl::Status::Ok());
   ASSERT_EQ(tcc5.Start(), utl::Status::Ok());
 
-  EXPECT_EQ(tcc5.Start(), utl::Status::Ok());
+  EXPECT_EQ(tcc5.Start(), Error::kRunning);
 
   EXPECT_EQ(ClockSelect(TCC5), TC45_CLKSEL_DIV1_gc);
   EXPECT_EQ(TCC5.CTRLGSET.Commands(),
-            (std::vector<uint8_t>{TC45_CMD_RESET_gc, TC45_CMD_RESTART_gc,
-                                  TC45_CMD_RESTART_gc}));
+            (std::vector<uint8_t>{TC45_CMD_RESET_gc, TC45_CMD_RESTART_gc}));
 }
 
 TEST_F(TimerTest, StopTakesTheClock) {
   ASSERT_EQ(tcc5.Begin(1000u), utl::Status::Ok());
   ASSERT_EQ(tcc5.Start(), utl::Status::Ok());
 
-  tcc5.Stop();
+  EXPECT_EQ(tcc5.Stop(), utl::Status::Ok());
 
   EXPECT_EQ(ClockSelect(TCC5), TC45_CLKSEL_OFF_gc);
 }
 
-TEST_F(TimerTest, StopOfAStoppedTimerChangesNothing) {
+TEST_F(TimerTest, StopOfAStoppedTimerIsRefusedAndLeavesItToResume) {
   ASSERT_EQ(tcc5.Begin(1000u), utl::Status::Ok());
   ASSERT_EQ(tcc5.Start(), utl::Status::Ok());
-  tcc5.Stop();
+  ASSERT_EQ(tcc5.Stop(), utl::Status::Ok());
 
-  tcc5.Stop();
+  EXPECT_EQ(tcc5.Stop(), Error::kNotRunning);
 
   EXPECT_EQ(ClockSelect(TCC5), TC45_CLKSEL_OFF_gc);
   EXPECT_EQ(tcc5.Resume(), utl::Status::Ok());
 }
 
-TEST_F(TimerTest, StopOfATimerNotStartedLeavesNothingToResume) {
+TEST_F(TimerTest, StopOfATimerNotStartedIsRefusedAndLeavesNothingToResume) {
   ASSERT_EQ(tcc5.Begin(1000u), utl::Status::Ok());
 
-  tcc5.Stop();
+  EXPECT_EQ(tcc5.Stop(), Error::kNotRunning);
 
   EXPECT_EQ(ClockSelect(TCC5), TC45_CLKSEL_OFF_gc);
   EXPECT_EQ(tcc5.Resume(), Error::kNotStopped);
 }
 
-TEST_F(TimerTest, StopBeforeBeginLeavesTheTimerToTheCore) {
+TEST_F(TimerTest, StopBeforeBeginIsRefusedAndLeavesTheTimerToTheCore) {
   TCC5.CTRLA = TC45_CLKSEL_DIV64_gc;
 
-  tcc5.Stop();
+  EXPECT_EQ(tcc5.Stop(), Error::kNotBegun);
 
   EXPECT_EQ(ClockSelect(TCC5), TC45_CLKSEL_DIV64_gc);
 }
@@ -384,7 +383,7 @@ TEST_F(TimerTest, StopBeforeBeginLeavesTheTimerToTheCore) {
 TEST_F(TimerTest, ResumeGoesOnWithThePrescalerWithoutRestart) {
   ASSERT_EQ(tcc5.Begin(10000u), utl::Status::Ok());
   ASSERT_EQ(tcc5.Start(), utl::Status::Ok());
-  tcc5.Stop();
+  ASSERT_EQ(tcc5.Stop(), utl::Status::Ok());
 
   EXPECT_EQ(tcc5.Resume(), utl::Status::Ok());
 
@@ -396,7 +395,7 @@ TEST_F(TimerTest, ResumeGoesOnWithThePrescalerWithoutRestart) {
 TEST_F(TimerTest, ResumeAfterANewPrescalerCountsTheNewPeriod) {
   ASSERT_EQ(tcc5.Begin(1000u), utl::Status::Ok());
   ASSERT_EQ(tcc5.Start(), utl::Status::Ok());
-  tcc5.Stop();
+  ASSERT_EQ(tcc5.Stop(), utl::Status::Ok());
   ASSERT_EQ(tcc5.SetPeriod(10000u), utl::Status::Ok());
 
   EXPECT_EQ(tcc5.Resume(), utl::Status::Ok());
@@ -577,7 +576,7 @@ TEST_F(TimerTest, ReadAtTheLargestPrescalerCountsEachTick) {
 TEST_F(TimerTest, ReadOfAStoppedTimerGivesTheTimeWhereItStopped) {
   ASSERT_EQ(tcc5.Begin(1000u), utl::Status::Ok());
   ASSERT_EQ(tcc5.Start(), utl::Status::Ok());
-  tcc5.Stop();
+  ASSERT_EQ(tcc5.Stop(), utl::Status::Ok());
   TCC5.CNT = 3200u;
 
   utl::Result<uint32_t> const elapsed{tcc5.Read()};

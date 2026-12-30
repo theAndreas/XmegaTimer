@@ -13,7 +13,7 @@ call returns has to change.
 - **No `Error::kOk` any more**: a call that did what it was asked returns `utl::Status::Ok()`. The
   numbers of the errors move down by one.
 - **The texts of the errors on request:** `ErrorText()` is gone. `status.PrintTo(Serial)`, or
-  `result.status().PrintTo(Serial)`, prints `xmega_timer: 4`, and
+  `result.status().PrintTo(Serial)`, prints `xmega_timer: 6`, and
   `xmega_timer: period out of range` once the sketch has called `xmega_timer::UseErrorMessages()`.
   It ends no line: a `Serial.println()` follows where one is wanted. A sketch that does not call
   `UseErrorMessages()` carries no texts.
