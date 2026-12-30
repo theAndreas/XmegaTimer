@@ -1,9 +1,11 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Timer, the class template both timers are, through tcc5, against the mock of
-// the registers at the 32 MHz of the ATxmega32E5. What is TCC5's own, its pins
-// and its interrupt vector, is in Tcc5Test.cpp.
+
+/*
+ * Timer, the class template both timers are, through tcc5, against the mock of
+ * the registers at the 32 MHz of the ATxmega32E5. What is TCC5's own, its pins
+ * and its interrupt vector, is in Tcc5Test.cpp.
+ */
 
 #include "xmega_timer/Timer.h"
 

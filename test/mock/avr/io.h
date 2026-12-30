@@ -1,12 +1,14 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// The registers of TCC4, TCC5, PORTC and the PMIC of the ATxmega32E5, for the
-// tests on the host: in the layout of avr-libc's iox32e5.h, each a byte or a
-// word the tests read and set, with the masks and group configurations by
-// avr-libc's names. CTRLGSET carries the commands, and records them; its
-// direction bit is the counter's. Nothing counts: a test sets CNT and the
-// direction as the moment it reads them in.
+
+/*
+ * The registers of TCC4, TCC5, PORTC and the PMIC of the ATxmega32E5, for the
+ * tests on the host: in the layout of avr-libc's iox32e5.h, each a byte or a
+ * word the tests read and set, with the masks and group configurations by
+ * avr-libc's names. CTRLGSET carries the commands, and records them; its
+ * direction bit is the counter's. Nothing counts: a test sets CNT and the
+ * direction as the moment it reads them in.
+ */
 
 #ifndef XMEGATIMER_TEST_MOCK_AVR_IO_H_
 #define XMEGATIMER_TEST_MOCK_AVR_IO_H_

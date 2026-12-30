@@ -1,9 +1,11 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// What is TCC4's own: its four channels on PC0 to PC3, and its interrupt
-// vector. Only in the variant tcc4, which switches it on; in the others, using
-// it does not compile (test/compile_fail/tcc4_switched_off.cpp).
+
+/*
+ * What is TCC4's own: its four channels on PC0 to PC3, and its interrupt
+ * vector. Only in the variant tcc4, which switches it on; in the others, using
+ * it does not compile (test/compile_fail/tcc4_switched_off.cpp).
+ */
 
 #include "xmega_timer/Tcc4.h"
 

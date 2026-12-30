@@ -13,9 +13,11 @@
 namespace xmega_timer {
 namespace {
 
-// The texts and the table of them lie in flash (AVR-1): a switch that returned
-// F("...") for each error would be turned by avr-gcc into a table of pointers
-// in RAM.
+/*
+ * The texts and the table of them lie in flash (AVR-1): a switch that returned
+ * F("...") for each error would be turned by avr-gcc into a table of pointers
+ * in RAM.
+ */
 char const kTextOk[] PROGMEM = "ok";
 char const kTextNotBegun[] PROGMEM = "not begun";
 char const kTextBegunAlready[] PROGMEM = "begun already";

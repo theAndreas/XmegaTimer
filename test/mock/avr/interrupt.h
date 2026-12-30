@@ -1,9 +1,11 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// avr-libc's ISR(), for the tests on the host: the handler is a function of C
-// linkage by the vector's name, which a test calls in place of the
-// interrupt.
+
+/*
+ * avr-libc's ISR(), for the tests on the host: the handler is a function of C
+ * linkage by the vector's name, which a test calls in place of the
+ * interrupt.
+ */
 
 #ifndef XMEGATIMER_TEST_MOCK_AVR_INTERRUPT_H_
 #define XMEGATIMER_TEST_MOCK_AVR_INTERRUPT_H_

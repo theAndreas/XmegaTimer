@@ -22,9 +22,11 @@ class Sender {
   bool sent_{false};
 };
 
-// That Discard() silences the warning is checked by the build itself, with
-// warnings as errors under `make check`: where the macro is GCC's
-// warn_unused_result, GCC warns through a cast to void.
+/*
+ * That Discard() silences the warning is checked by the build itself, with
+ * warnings as errors under `make check`: where the macro is GCC's
+ * warn_unused_result, GCC warns through a cast to void.
+ */
 TEST(DiscardTest, LeavesTheCallItsEffect) {
   Sender sender;
 
