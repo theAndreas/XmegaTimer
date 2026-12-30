@@ -41,6 +41,14 @@ enum class Channel : uint8_t {
  */
 constexpr uint16_t kDutyMax{1023u};
 
+/*! \brief Where a timer is in its life. */
+enum class State : uint8_t {
+  kNotBegun, /*!< Begin() comes first. */
+  kIdle,     /*!< Begun, not started. */
+  kRunning,  /*!< Counting. */
+  kStopped   /*!< Stopped by Stop(); Resume() goes on, Start() from 0. */
+};
+
 namespace internal {
 
 // All timers of the XMEGA count in 16 bits.
@@ -241,6 +249,16 @@ class Timer {
    */
   UTL_NODISCARD utl::Result<TimeType> Read() const;
 
+  /*! \brief Returns where the timer is in its life. */
+  State GetState() const { return state_; }
+
+  /*! \brief Returns the function the interrupt calls, or nullptr. */
+  Callback GetCallback() const {
+    // Written only here, in an ATOMIC_BLOCK, which the interrupt only reads:
+    // no write can be half done while this reads it (H-6).
+    return callback_;
+  }
+
   /*!
    * \brief Drives the pin of a compare channel with a PWM of `duty`.
    *
@@ -320,9 +338,6 @@ class Timer {
  private:
   using Bits = utl::Bit<uint8_t>;
   using ClockSelect = internal::ClockSelect;
-
-  // Where the timer is in its life.
-  enum class State : uint8_t { kNotBegun, kBegun, kRunning, kStopped };
 
   // Which registers WriteCompareValues() writes: the buffers, taken over at
   // BOTTOM, or the compare registers themselves, while the clock is off.

@@ -442,6 +442,28 @@ TEST_F(TimerTest, ResumeOfARunningTimerIsRefused) {
   EXPECT_EQ(ClockSelect(TCC5), TC45_CLKSEL_DIV1_gc);
 }
 
+TEST_F(TimerTest, GetStateFollowsTheLifeOfTheTimer) {
+  EXPECT_EQ(tcc5.GetState(), State::kNotBegun);
+  ASSERT_EQ(tcc5.Begin(1000u), utl::Status::Ok());
+  EXPECT_EQ(tcc5.GetState(), State::kIdle);
+  ASSERT_EQ(tcc5.Start(), utl::Status::Ok());
+  EXPECT_EQ(tcc5.GetState(), State::kRunning);
+  ASSERT_EQ(tcc5.Stop(), utl::Status::Ok());
+  EXPECT_EQ(tcc5.GetState(), State::kStopped);
+  ASSERT_EQ(tcc5.Resume(), utl::Status::Ok());
+  EXPECT_EQ(tcc5.GetState(), State::kRunning);
+}
+
+TEST_F(TimerTest, GetCallbackGivesTheFunctionTheInterruptCalls) {
+  EXPECT_EQ(tcc5.GetCallback(), nullptr);
+  ASSERT_EQ(tcc5.Begin(1000u, OnTick), utl::Status::Ok());
+  EXPECT_EQ(tcc5.GetCallback(), &OnTick);
+  ASSERT_EQ(tcc5.AttachInterrupt(OnOtherTick), utl::Status::Ok());
+  EXPECT_EQ(tcc5.GetCallback(), &OnOtherTick);
+  tcc5.DetachInterrupt();
+  EXPECT_EQ(tcc5.GetCallback(), nullptr);
+}
+
 TEST_F(TimerTest, AttachInterruptBeforeBeginIsRefused) {
   EXPECT_EQ(tcc5.AttachInterrupt(OnTick), Error::kNotBegun);
 

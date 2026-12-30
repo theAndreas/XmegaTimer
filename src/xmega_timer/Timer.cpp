@@ -91,7 +91,7 @@ utl::Status Timer<Traits>::Begin(TimeType microseconds, Callback callback) {
   }
   // Begun from here on, so that SetPeriod() below takes the period; before
   // Start() it restarts nothing.
-  state_ = State::kBegun;
+  state_ = State::kIdle;
   /*
    * The core leaves TC4 and TC5 in byte mode with a running clock for
    * analogWrite(), so stop it and start from the reset values rather than
@@ -213,7 +213,7 @@ utl::Result<typename Timer<Traits>::TimeType> Timer<Traits>::Read() const {
   if (state_ == State::kNotBegun) {
     return Error::kNotBegun;
   }
-  if (state_ == State::kBegun) {
+  if (state_ == State::kIdle) {
     return Error::kNotRunning;
   }
   uint32_t count{0u};
