@@ -533,7 +533,7 @@ TEST_F(TimerTest, ReadOfATimerNotStartedIsRefused) {
 
   utl::Result<uint32_t> const elapsed{tcc5.Read()};
 
-  EXPECT_EQ(elapsed.status(), Error::kNotStarted);
+  EXPECT_EQ(elapsed.status(), Error::kNotRunning);
 }
 
 TEST_F(TimerTest, ReadCountingUpIsTheCounter) {

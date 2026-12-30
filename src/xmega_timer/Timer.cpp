@@ -214,7 +214,7 @@ utl::Result<uint32_t> Timer<Traits>::Read() const {
     return Error::kNotBegun;
   }
   if (state_ == State::kBegun) {
-    return Error::kNotStarted;
+    return Error::kNotRunning;
   }
   uint32_t count{0u};
   uint32_t top{0u};
