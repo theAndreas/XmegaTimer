@@ -15,7 +15,7 @@ Status: `open`, `in progress`, `done`, `dropped` (with the reason in the item).
 | 3 | A new prescaler waits for BOTTOM as the period does | 1 | done | [#3](https://github.com/theAndreas/XmegaTimer/pull/3) |
 | 4 | Version 0.2.0: a namespace, constants for macros, the template's checks | 3 | done | [#7](https://github.com/theAndreas/XmegaTimer/pull/7) |
 | 5 | Run on an ATxmega32E5 | 1 | open | |
-| 6 | The API of AtmegaTimer where the timers are alike | 4 | in progress | [#15](https://github.com/theAndreas/XmegaTimer/pull/15) |
+| 6 | The API of AtmegaTimer where the timers are alike | 4 | in progress | [#15](https://github.com/theAndreas/XmegaTimer/pull/15), [#16](https://github.com/theAndreas/XmegaTimer/pull/16) |
 
 ### 1 On the template embedded-cpp-template
 
@@ -143,8 +143,8 @@ break its API in a minor version; AtmegaTimer stays as it is. Item by item:
 - `Status`, `Result`, `Discard()` and the texts of the errors from Utl 0.14.1, which a sketch
   installs beside XmegaTimer from then on; its own `Status.h`, `Result.h`, `Bit.h` and
   `attributes.h` go. This reverses the decision of 4, no dependency on Utl: libraries on Utl give a
-  sketch one kind of `Status`, the reason AtmegaTimer's roadmap gives. Utl has not been built
-  for the ATxmega32E5 yet; that it is comes first.
+  sketch one kind of `Status`, the reason AtmegaTimer's roadmap gives. Utl builds and links for
+  the ATxmega32E5; done in [#16](https://github.com/theAndreas/XmegaTimer/pull/16).
 - `Stop()` returns a `Status`, `Error::kNotRunning` on a timer that does not run, as every other
   call that changes the state says what it refused.
 - `Start()` on a running timer refuses with `Error::kRunning`: a second `Start()` by mistake would
