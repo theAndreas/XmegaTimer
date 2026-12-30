@@ -139,7 +139,7 @@ it, so that the note is given its id and reason or is taken out.
 
 XmegaTimer drives the 16-bit Timer/Counters TC4 and TC5 of the ATxmega E5, dual-slope with the
 overflow at BOTTOM: the period sets PER and the prescaler, the overflow calls the sketch's
-callback, and each compare channel gives a phase-correct PWM. `OIL.md` is the open issue list:
+callback, and each compare channel gives a phase-correct PWM. `docs/oil.md` is the open issue list:
 what is planned, in which order, and why. A pull request that works on an item sets its status and
 links itself in the same PR.
 
