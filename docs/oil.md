@@ -15,7 +15,7 @@ Status: `open`, `in progress`, `done`, `dropped` (with the reason in the item).
 | 3 | A new prescaler waits for BOTTOM as the period does | 1 | done | [#3](https://github.com/theAndreas/XmegaTimer/pull/3) |
 | 4 | Version 0.2.0: a namespace, constants for macros, the template's checks | 3 | done | [#7](https://github.com/theAndreas/XmegaTimer/pull/7) |
 | 5 | Run on an ATxmega32E5 | 1 | open | |
-| 6 | The API of AtmegaTimer where the timers are alike | 4 | in progress | [#15](https://github.com/theAndreas/XmegaTimer/pull/15), [#16](https://github.com/theAndreas/XmegaTimer/pull/16), [#17](https://github.com/theAndreas/XmegaTimer/pull/17), [#18](https://github.com/theAndreas/XmegaTimer/pull/18) |
+| 6 | The API of AtmegaTimer where the timers are alike | 4 | in progress | [#15](https://github.com/theAndreas/XmegaTimer/pull/15), [#16](https://github.com/theAndreas/XmegaTimer/pull/16), [#17](https://github.com/theAndreas/XmegaTimer/pull/17), [#18](https://github.com/theAndreas/XmegaTimer/pull/18), [#19](https://github.com/theAndreas/XmegaTimer/pull/19) |
 
 ### 1 On the template embedded-cpp-template
 
@@ -157,8 +157,10 @@ break its API in a minor version; AtmegaTimer stays as it is. Item by item:
   has not. Done in [#18](https://github.com/theAndreas/XmegaTimer/pull/18).
 - `xmega_timer::kDutyMax` in place of `Timer<Traits>::kPwmDutyMax`, as the duty is the same on
   every timer.
-- `GetState()` and `GetCallback()`, so that a sketch that asks them moves as well.
-- `Timer<Traits>::TimeType`, a `uint32_t` on both timers, which `Begin()` and `SetPeriod()` take.
+- `GetState()` and `GetCallback()`, so that a sketch that asks them moves as well; `State` in the
+  namespace, as AtmegaTimer's, with `kIdle` for begun and not started.
+- `Timer<Traits>::TimeType`, a `uint32_t` on both timers, which `Begin()` and `SetPeriod()` take,
+  and `Read()` gives. These three done in [#19](https://github.com/theAndreas/XmegaTimer/pull/19).
 
 What stays apart, as the chips differ, and is named in both READMEs as what a sketch changes when
 it moves:
