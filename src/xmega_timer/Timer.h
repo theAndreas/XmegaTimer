@@ -10,15 +10,16 @@
 #ifndef XMEGATIMER_SRC_XMEGA_TIMER_TIMER_H_
 #define XMEGATIMER_SRC_XMEGA_TIMER_TIMER_H_
 
+#include <Utl.h>
 #include <avr/io.h>
 #include <stdint.h>
+#include <utl/array.h>
+#include <utl/attributes.h>
+#include <utl/bit.h>
+#include <utl/result.h>
+#include <utl/status.h>
 
-#include "xmega_timer/Bit.h"
 #include "xmega_timer/Error.h"
-#include "xmega_timer/Result.h"
-#include "xmega_timer/Status.h"
-#include "xmega_timer/Utility/array.h"
-#include "xmega_timer/attributes.h"
 
 namespace xmega_timer {
 
@@ -75,7 +76,7 @@ enum class ClockSelect : uint8_t {
  *
  * \code{.cpp}
  * void setup() {
- *   xmega_timer::Status status{xmega_timer::tcc5.Begin(1000u, OnTick)};
+ *   utl::Status status{xmega_timer::tcc5.Begin(1000u, OnTick)};
  *   if (status.IsOk()) {
  *     status = xmega_timer::tcc5.EnablePwm<xmega_timer::Channel::kA>(512u);
  *   }
@@ -85,8 +86,8 @@ enum class ClockSelect : uint8_t {
  * }
  * \endcode
  *
- * A call that can refuse returns a Status, or a Result, and leaves the timer as
- * it was, unless its block says otherwise.
+ * A call that can refuse returns a utl::Status, or a utl::Result, and leaves
+ * the timer as it was, unless its block says otherwise.
  *
  * About 800 bytes of flash with one channel of PWM, as Basics measures it on
  * the ATxmega32E5, and 10 bytes of RAM for tcc5, 14 for tcc4.
@@ -148,8 +149,8 @@ class Timer {
    *         then. Error::kPeriodOutOfRange if the period is out of range; the
    *         timer is begun still, with a TOP of 0xFFFF and no prescaler.
    */
-  XMEGATIMER_NODISCARD Status Begin(uint32_t microseconds = kDefaultPeriod,
-                                    Callback callback = nullptr);
+  UTL_NODISCARD utl::Status Begin(uint32_t microseconds = kDefaultPeriod,
+                                  Callback callback = nullptr);
 
   /*!
    * \brief Sets the period of the interrupt and of the PWM, and chooses the
@@ -170,7 +171,7 @@ class Timer {
    *         core's then; Error::kPeriodOutOfRange if the period is out of
    *         range. Nothing changes then.
    */
-  XMEGATIMER_NODISCARD Status SetPeriod(uint32_t microseconds);
+  UTL_NODISCARD utl::Status SetPeriod(uint32_t microseconds);
 
   /*!
    * \brief Starts the timer from 0, with the period and the compare values
@@ -178,7 +179,7 @@ class Timer {
    *
    * \return Error::kNotBegun before Begin().
    */
-  XMEGATIMER_NODISCARD Status Start();
+  UTL_NODISCARD utl::Status Start();
 
   /*!
    * \brief Stops the clock of the timer; the counter keeps its value.
@@ -197,7 +198,7 @@ class Timer {
    * \return Error::kNotBegun before Begin(), Error::kNotStopped if the timer
    *         was not stopped by Stop() since it started.
    */
-  XMEGATIMER_NODISCARD Status Resume();
+  UTL_NODISCARD utl::Status Resume();
 
   /*!
    * \brief Sets the function the overflow interrupt calls, and enables the
@@ -211,7 +212,7 @@ class Timer {
    * \return Error::kNotBegun before Begin(), Error::kNoCallback if it is
    *         nullptr; nothing changes then.
    */
-  XMEGATIMER_NODISCARD Status AttachInterrupt(Callback callback);
+  UTL_NODISCARD utl::Status AttachInterrupt(Callback callback);
 
   /*!
    * \brief Disables the overflow interrupt and forgets the callback.
@@ -226,7 +227,7 @@ class Timer {
    * \return The time in microseconds; Error::kNotBegun before Begin(),
    *         Error::kNotStarted before Start().
    */
-  XMEGATIMER_NODISCARD Result<uint32_t> Read() const;
+  UTL_NODISCARD utl::Result<uint32_t> Read() const;
 
   /*!
    * \brief Drives the pin of a compare channel with a PWM of `duty`.
@@ -241,9 +242,9 @@ class Timer {
    *         is above kPwmDutyMax; nothing changes then.
    */
   template <Channel Which>
-  XMEGATIMER_NODISCARD Status EnablePwm(uint16_t duty) {
+  UTL_NODISCARD utl::Status EnablePwm(uint16_t duty) {
     static_assert(HasChannel(Which), "this timer has no such compare channel");
-    Status const status{SetPwmDuty<Which>(duty)};
+    utl::Status const status{SetPwmDuty<Which>(duty)};
     if (status.IsOk()) {
       Traits::Port().DIRSET = CompareChannel<Which>::kPinMask;
       Bits::WriteBitGroup(Traits::Registers().CTRLE,
@@ -263,7 +264,7 @@ class Timer {
    *         is above kPwmDutyMax; nothing changes then.
    */
   template <Channel Which>
-  XMEGATIMER_NODISCARD Status SetPwmDuty(uint16_t duty) {
+  UTL_NODISCARD utl::Status SetPwmDuty(uint16_t duty) {
     static_assert(HasChannel(Which), "this timer has no such compare channel");
     if (state_ == State::kNotBegun) {
       return Error::kNotBegun;
@@ -272,7 +273,7 @@ class Timer {
       return Error::kDutyOutOfRange;
     }
     StoreDuty(IndexOf(Which), duty, CompareChannel<Which>::Buffer());
-    return Error::kOk;
+    return utl::Status::Ok();
   }
 
   /*!
@@ -305,7 +306,7 @@ class Timer {
   void HandleOverflow();
 
  private:
-  using Bits = Bit<uint8_t>;
+  using Bits = utl::Bit<uint8_t>;
   using ClockSelect = internal::ClockSelect;
 
   // Where the timer is in its life.
@@ -388,7 +389,7 @@ class Timer {
    * period that has to be applied again when it changes.
    */
   uint16_t top_{internal::kLargestTop};
-  internal::array<uint16_t, Traits::kChannelCount> duties_{};
+  utl::array<uint16_t, Traits::kChannelCount> duties_{};
 };
 
 }  // namespace xmega_timer

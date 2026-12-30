@@ -3,18 +3,19 @@
 
 #include "xmega_timer/Timer.h"
 
+#include <Utl.h>
 #include <avr/io.h>
 #include <avr/pgmspace.h>
 #include <stdint.h>
 #include <util/atomic.h>
+#include <utl/array.h>
+#include <utl/bit.h>
+#include <utl/result.h>
+#include <utl/status.h>
 
-#include "xmega_timer/Bit.h"
 #include "xmega_timer/Error.h"
-#include "xmega_timer/Result.h"
-#include "xmega_timer/Status.h"
 #include "xmega_timer/Tcc4.h"
 #include "xmega_timer/Tcc5.h"
-#include "xmega_timer/Utility/array.h"
 
 namespace xmega_timer {
 namespace {
@@ -40,7 +41,7 @@ struct Prescaler {
  * be copied into RAM at start. The divisors are powers of 2, so that no
  * division of 32 bits, a call into libgcc of 68 bytes, divides by them.
  */
-constexpr internal::array<Prescaler, 7u> kPrescalers PROGMEM{{
+constexpr utl::array<Prescaler, 7u> kPrescalers PROGMEM{{
     {static_cast<uint8_t>(ClockSelect::kDivide1), 0u},
     {static_cast<uint8_t>(ClockSelect::kDivide2), 1u},
     {static_cast<uint8_t>(ClockSelect::kDivide4), 2u},
@@ -72,8 +73,8 @@ ClockSelect ClockSelectOf(uint8_t index) {
 uint8_t SmallestPrescaler(uint32_t cycles) {
   uint8_t const largest{static_cast<uint8_t>(kPrescalers.size() - 1u)};
   for (uint8_t i{0u}; i < largest; ++i) {
-    uint32_t const beyond{
-        Bit<uint32_t>::ReadBitGroup(cycles, kBeyondCounterBits, ShiftOf(i))};
+    uint32_t const beyond{utl::Bit<uint32_t>::ReadBitGroup(
+        cycles, kBeyondCounterBits, ShiftOf(i))};
     if (beyond == 0u) {
       return i;
     }
@@ -84,7 +85,7 @@ uint8_t SmallestPrescaler(uint32_t cycles) {
 }  // namespace
 
 template <typename Traits>
-Status Timer<Traits>::Begin(uint32_t microseconds, Callback callback) {
+utl::Status Timer<Traits>::Begin(uint32_t microseconds, Callback callback) {
   if (state_ != State::kNotBegun) {
     return Error::kBegunAlready;
   }
@@ -101,7 +102,7 @@ Status Timer<Traits>::Begin(uint32_t microseconds, Callback callback) {
   // Dual-slope, the overflow interrupt at BOTTOM.
   Bits::WriteBitGroup(Traits::Registers().CTRLB, TC4_WGMODE_gm,
                       TC45_WGMODE_DSBOTTOM_gc);
-  Status const period{SetPeriod(microseconds)};
+  utl::Status const period{SetPeriod(microseconds)};
   if (callback != nullptr) {
     EnableOverflowInterrupt(callback);
   }
@@ -109,7 +110,7 @@ Status Timer<Traits>::Begin(uint32_t microseconds, Callback callback) {
 }
 
 template <typename Traits>
-Status Timer<Traits>::SetPeriod(uint32_t microseconds) {
+utl::Status Timer<Traits>::SetPeriod(uint32_t microseconds) {
   // Before Begin() the timer may still be the core's, running analogWrite().
   if (state_ == State::kNotBegun) {
     return Error::kNotBegun;
@@ -134,25 +135,25 @@ Status Timer<Traits>::SetPeriod(uint32_t microseconds) {
    * change and takes the new period at the same BOTTOM.
    */
   ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
-    top_ = static_cast<uint16_t>(
-        Bit<uint32_t>::ReadBitGroup(cycles, kCounterBits, ShiftOf(prescaler)));
+    top_ = static_cast<uint16_t>(utl::Bit<uint32_t>::ReadBitGroup(
+        cycles, kCounterBits, ShiftOf(prescaler)));
     Traits::Registers().PERBUF = top_;
     WriteCompareValues(ChannelIndex<0u>{}, Target::kBuffer);
   }
   if (new_prescaler) {
     TakeOverPrescaler();
   }
-  return Error::kOk;
+  return utl::Status::Ok();
 }
 
 template <typename Traits>
-Status Timer<Traits>::Start() {
+utl::Status Timer<Traits>::Start() {
   if (state_ == State::kNotBegun) {
     return Error::kNotBegun;
   }
   RestartCounting(ClockSelectOf(prescaler_));
   state_ = State::kRunning;
-  return Error::kOk;
+  return utl::Status::Ok();
 }
 
 template <typename Traits>
@@ -168,7 +169,7 @@ void Timer<Traits>::Stop() {
 }
 
 template <typename Traits>
-Status Timer<Traits>::Resume() {
+utl::Status Timer<Traits>::Resume() {
   if (state_ == State::kNotBegun) {
     return Error::kNotBegun;
   }
@@ -177,11 +178,11 @@ Status Timer<Traits>::Resume() {
   }
   SetClockSelect(ClockSelectOf(prescaler_));
   state_ = State::kRunning;
-  return Error::kOk;
+  return utl::Status::Ok();
 }
 
 template <typename Traits>
-Status Timer<Traits>::AttachInterrupt(Callback callback) {
+utl::Status Timer<Traits>::AttachInterrupt(Callback callback) {
   if (state_ == State::kNotBegun) {
     return Error::kNotBegun;
   }
@@ -189,7 +190,7 @@ Status Timer<Traits>::AttachInterrupt(Callback callback) {
     return Error::kNoCallback;
   }
   EnableOverflowInterrupt(callback);
-  return Error::kOk;
+  return utl::Status::Ok();
 }
 
 template <typename Traits>
@@ -203,7 +204,7 @@ void Timer<Traits>::DetachInterrupt() {
 }
 
 template <typename Traits>
-Result<uint32_t> Timer<Traits>::Read() const {
+utl::Result<uint32_t> Timer<Traits>::Read() const {
   if (state_ == State::kNotBegun) {
     return Error::kNotBegun;
   }
@@ -248,7 +249,7 @@ uint16_t Timer<Traits>::CompareValue(uint16_t duty) const {
 template <typename Traits>
 uint32_t Timer<Traits>::ToMicroseconds(uint32_t cycles) const {
   // The divisor is a power of 2: the mask of the bit of its shift.
-  uint16_t const divisor{Bit<uint16_t>::ToMask(ShiftOf(prescaler_))};
+  uint16_t const divisor{utl::Bit<uint16_t>::ToMask(ShiftOf(prescaler_))};
   return (cycles * divisor) / internal::kCyclesPerMicrosecond;
 }
 

@@ -14,10 +14,10 @@
 #include <avr/interrupt.h>
 #include <avr/io.h>
 #include <gtest/gtest.h>
+#include <utl/status.h>
 
 #include "test/fixture.h"
 #include "test/printers.h"  // IWYU pragma: keep
-#include "xmega_timer/Error.h"
 #include "xmega_timer/Tcc5.h"
 #include "xmega_timer/Timer.h"
 
@@ -27,9 +27,9 @@ namespace {
 using Tcc4Test = TimerFixture;
 
 TEST_F(Tcc4Test, EnablePwmOnChannelADrivesPc0) {
-  ASSERT_EQ(tcc4.Begin(1000u), Error::kOk);
+  ASSERT_EQ(tcc4.Begin(1000u), utl::Status::Ok());
 
-  EXPECT_EQ(tcc4.EnablePwm<Channel::kA>(128u), Error::kOk);
+  EXPECT_EQ(tcc4.EnablePwm<Channel::kA>(128u), utl::Status::Ok());
 
   EXPECT_EQ(PORTC.DIRSET, PIN0_bm);
   EXPECT_EQ(Bits::ReadBitGroup(TCC4.CTRLE, TC4_CCAMODE_gm),
@@ -39,9 +39,9 @@ TEST_F(Tcc4Test, EnablePwmOnChannelADrivesPc0) {
 }
 
 TEST_F(Tcc4Test, EnablePwmOnChannelBDrivesPc1) {
-  ASSERT_EQ(tcc4.Begin(1000u), Error::kOk);
+  ASSERT_EQ(tcc4.Begin(1000u), utl::Status::Ok());
 
-  EXPECT_EQ(tcc4.EnablePwm<Channel::kB>(256u), Error::kOk);
+  EXPECT_EQ(tcc4.EnablePwm<Channel::kB>(256u), utl::Status::Ok());
 
   EXPECT_EQ(PORTC.DIRSET, PIN1_bm);
   EXPECT_EQ(Bits::ReadBitGroup(TCC4.CTRLE, TC4_CCBMODE_gm),
@@ -50,9 +50,9 @@ TEST_F(Tcc4Test, EnablePwmOnChannelBDrivesPc1) {
 }
 
 TEST_F(Tcc4Test, EnablePwmOnChannelCDrivesPc2) {
-  ASSERT_EQ(tcc4.Begin(1000u), Error::kOk);
+  ASSERT_EQ(tcc4.Begin(1000u), utl::Status::Ok());
 
-  EXPECT_EQ(tcc4.EnablePwm<Channel::kC>(512u), Error::kOk);
+  EXPECT_EQ(tcc4.EnablePwm<Channel::kC>(512u), utl::Status::Ok());
 
   EXPECT_EQ(PORTC.DIRSET, PIN2_bm);
   EXPECT_EQ(Bits::ReadBitGroup(TCC4.CTRLE, TC4_CCCMODE_gm),
@@ -61,9 +61,9 @@ TEST_F(Tcc4Test, EnablePwmOnChannelCDrivesPc2) {
 }
 
 TEST_F(Tcc4Test, EnablePwmOnChannelDDrivesPc3) {
-  ASSERT_EQ(tcc4.Begin(1000u), Error::kOk);
+  ASSERT_EQ(tcc4.Begin(1000u), utl::Status::Ok());
 
-  EXPECT_EQ(tcc4.EnablePwm<Channel::kD>(Tcc4::kPwmDutyMax), Error::kOk);
+  EXPECT_EQ(tcc4.EnablePwm<Channel::kD>(Tcc4::kPwmDutyMax), utl::Status::Ok());
 
   EXPECT_EQ(PORTC.DIRSET, PIN3_bm);
   EXPECT_EQ(Bits::ReadBitGroup(TCC4.CTRLE, TC4_CCDMODE_gm),
@@ -72,12 +72,12 @@ TEST_F(Tcc4Test, EnablePwmOnChannelDDrivesPc3) {
 }
 
 TEST_F(Tcc4Test, SetPeriodKeepsTheDutyOfAllFourChannels) {
-  ASSERT_EQ(tcc4.Begin(1000u), Error::kOk);
-  ASSERT_EQ(tcc4.EnablePwm<Channel::kC>(512u), Error::kOk);
-  ASSERT_EQ(tcc4.EnablePwm<Channel::kD>(256u), Error::kOk);
+  ASSERT_EQ(tcc4.Begin(1000u), utl::Status::Ok());
+  ASSERT_EQ(tcc4.EnablePwm<Channel::kC>(512u), utl::Status::Ok());
+  ASSERT_EQ(tcc4.EnablePwm<Channel::kD>(256u), utl::Status::Ok());
 
-  EXPECT_EQ(tcc4.SetPeriod(2000u), Error::kOk);
-  EXPECT_EQ(tcc4.Start(), Error::kOk);
+  EXPECT_EQ(tcc4.SetPeriod(2000u), utl::Status::Ok());
+  EXPECT_EQ(tcc4.Start(), utl::Status::Ok());
 
   EXPECT_EQ(TCC4.CCCBUF, 16000u);
   EXPECT_EQ(TCC4.CCDBUF, 8000u);
@@ -86,8 +86,8 @@ TEST_F(Tcc4Test, SetPeriodKeepsTheDutyOfAllFourChannels) {
 }
 
 TEST_F(Tcc4Test, ItsVectorCallsItsOwnCallback) {
-  ASSERT_EQ(tcc4.Begin(1000u, OnTick), Error::kOk);
-  ASSERT_EQ(tcc5.Begin(1000u, OnOtherTick), Error::kOk);
+  ASSERT_EQ(tcc4.Begin(1000u, OnTick), utl::Status::Ok());
+  ASSERT_EQ(tcc5.Begin(1000u, OnOtherTick), utl::Status::Ok());
 
   TCC4_OVF_vect();
 

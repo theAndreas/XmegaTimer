@@ -13,12 +13,11 @@
 #include <avr/io.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
-
-#include "xmega_timer/Bit.h"
+#include <utl/bit.h>
 
 namespace xmega_timer {
 
-using Bits = Bit<uint8_t>;
+using Bits = utl::Bit<uint8_t>;
 
 // What the callbacks counted, which a test reads; set back by the fixture.
 inline int ticks{0};

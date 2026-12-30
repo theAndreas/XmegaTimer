@@ -1,0 +1,3 @@
+[submodule "extern/Utl"]
+	path = extern/Utl
+	url = https://github.com/theAndreas/Utl.git

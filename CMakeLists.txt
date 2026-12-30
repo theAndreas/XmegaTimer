@@ -35,6 +35,39 @@ else()
   set(check_standards gnu++11 c++17)
 endif()
 
+# Utl, the library XmegaTimer depends on, as the submodule extern/Utl. A sketch takes the version
+# library.properties pins, which tools/project.sh installs for the board; the tests compile the
+# library against the same, so the submodule has to be at that version.
+file(STRINGS library.properties depends REGEX "^depends=")
+string(REGEX MATCH "Utl \\(=([0-9.]+)\\)" utl_depends "${depends}")
+if(NOT utl_depends)
+  message(FATAL_ERROR "library.properties pins no version of Utl in its depends=.")
+endif()
+set(utl_pinned ${CMAKE_MATCH_1})
+set(utl_dir ${CMAKE_SOURCE_DIR}/extern/Utl)
+file(STRINGS ${utl_dir}/library.properties utl_version REGEX "^version=")
+if(NOT utl_version STREQUAL "version=${utl_pinned}")
+  message(FATAL_ERROR "extern/Utl is not Utl ${utl_pinned}, which library.properties pins: "
+                      "check out its tag v${utl_pinned}, or make setup where it is empty.")
+endif()
+
+# The mock of the Arduino core, which the library and Utl share.
+add_library(arduino_mock STATIC test/mock/Arduino.cpp)
+target_include_directories(arduino_mock PUBLIC test/mock)
+target_compile_options(arduino_mock PRIVATE -std=${library_standard} ${CHECK_WARNINGS}
+                                            ${CHECK_INSTRUMENT})
+
+# Utl's sources, which the library's errors take: built against the mock, without the project's
+# warnings and not counted by --coverage, as they are not the project's code; under the
+# sanitizers as the tests are.
+file(GLOB_RECURSE utl_sources CONFIGURE_DEPENDS ${utl_dir}/src/utl/*.cpp)
+add_library(utl STATIC ${utl_sources})
+target_include_directories(utl SYSTEM PUBLIC ${utl_dir}/src)
+target_link_libraries(utl PUBLIC arduino_mock)
+set(utl_instrument ${CHECK_INSTRUMENT})
+list(REMOVE_ITEM utl_instrument --coverage -fcondition-coverage)
+target_compile_options(utl PRIVATE -std=${library_standard} ${utl_instrument})
+
 # Recursive, as a module has a folder of its own (docs/coding-style.md F-12). A test is named as
 # the class it tests and Test, or a family of functions and _test (testing.md TS-5); the mock
 # and the cases of what must not compile or must warn are no tests of their own.
@@ -50,7 +83,8 @@ function(add_variant name)
   cmake_parse_arguments(PARSE_ARGV 1 arg "" "" "DEFINES")
 
   add_library(xmega_timer_${name} STATIC ${library_sources} test/mock/avr/io.cpp)
-  target_include_directories(xmega_timer_${name} PUBLIC src test/mock)
+  target_include_directories(xmega_timer_${name} PUBLIC src)
+  target_link_libraries(xmega_timer_${name} PUBLIC utl)
   target_compile_definitions(xmega_timer_${name} PUBLIC F_CPU=32000000uL ${arg_DEFINES})
   target_compile_options(xmega_timer_${name} PRIVATE -std=${library_standard} ${CHECK_WARNINGS}
                                                   ${CHECK_INSTRUMENT})
@@ -75,6 +109,8 @@ add_variant(default)
 add_variant(tcc4 DEFINES XMEGATIMER_USE_TCC4=1)
 
 add_compile_fail_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_fail STANDARDS ${check_standards}
-                       INCLUDES ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/test/mock)
+                       INCLUDES ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/test/mock
+                                ${utl_dir}/src)
 add_compile_warn_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_warn STANDARDS ${check_standards}
-                       INCLUDES ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/test/mock)
+                       INCLUDES ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/test/mock
+                                ${utl_dir}/src)
