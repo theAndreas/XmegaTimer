@@ -10,10 +10,10 @@ xmegaForArduino core.
 void OnTick() { /* every 1000 us */ }
 
 void setup() {
-  xmega_timer::Discard(xmega_timer::tcc5.Begin(1000u, OnTick));
+  utl::Discard(xmega_timer::tcc5.Begin(1000u, OnTick));
   // 50 %, of a duty of 0 to 1023.
-  xmega_timer::Discard(xmega_timer::tcc5.EnablePwm<xmega_timer::Channel::kA>(512u));
-  xmega_timer::Discard(xmega_timer::tcc5.Start());
+  utl::Discard(xmega_timer::tcc5.EnablePwm<xmega_timer::Channel::kA>(512u));
+  utl::Discard(xmega_timer::tcc5.Start());
 }
 ```
 
@@ -58,20 +58,24 @@ does not have — `EnablePwm<Channel::kC>()` on `tcc5` — is a compile error.
 
 ## When a call refuses
 
-A call that can refuse returns a `Status`, or a `Result` where it has a value, as `Read()`, and
-leaves the timer as it was, unless its documentation says otherwise. Before `Begin()` every call
-refuses with `Error::kNotBegun`, or does nothing where it returns nothing, as the timer may still
-be the core's then. `IsOk()` says whether it did what it was asked, a comparison with an
-`Error` why not, and `ErrorText()` says it as a text for `Serial`:
+A call that can refuse returns a `utl::Status`, or a `utl::Result` where it has a value, as
+`Read()`, and leaves the timer as it was, unless its documentation says otherwise. Before `Begin()`
+every call refuses with `Error::kNotBegun`, or does nothing where it returns nothing, as the timer
+may still be the core's then. `IsOk()` says whether it did what it was asked, a comparison with an
+`Error` why not, and `PrintTo(Serial)` prints it: as `xmega_timer: 4`, and in words once the
+sketch has called `xmega_timer::UseErrorMessages()`. A sketch that never calls it carries no
+texts. A `Result`'s value is `ValueOr(0)`, and its `status()` is compared with an error.
 
 ```cpp
-xmega_timer::Status const status{xmega_timer::tcc5.SetPeriod(5000000u)};
+xmega_timer::UseErrorMessages();
+utl::Status const status{xmega_timer::tcc5.SetPeriod(5000000u)};
 if (status == xmega_timer::Error::kPeriodOutOfRange) {
-  Serial.println(status.ErrorText());  // "period out of range"
+  status.PrintTo(Serial);  // "xmega_timer: period out of range"
+  Serial.println();
 }
 ```
 
-The compiler warns where a sketch drops one; `xmega_timer::Discard()` drops it on purpose.
+The compiler warns where a sketch drops one; `utl::Discard()` drops it on purpose.
 
 ## From 0.1.0
 
@@ -96,12 +100,16 @@ timer does is the same.
 
 XmegaTimer is an Arduino library for the ATxmega32E5 of
 [XMegaForArduino](https://github.com/XMegaForArduino), whose core takes avr-gcc from the Arduino
-AVR core. With arduino-cli:
+AVR core. It depends on [Utl](https://github.com/theAndreas/Utl), at the version
+`library.properties` pins, whose `Status` and `Result` its calls return: so that a sketch that
+uses other libraries on Utl, as AtmegaTimer, meets one kind of status, and the texts of the errors
+cost flash only where a sketch turns them on. With arduino-cli:
 
 ```bash
 arduino-cli core install XMegaForArduino:avr@0.9.2 \
   --additional-urls https://raw.githubusercontent.com/XMegaForArduino/IDE/master/package_XMegaForArduino_index.json
 arduino-cli core install arduino:avr@1.8.8
+git clone --branch v0.14.1 https://github.com/theAndreas/Utl ~/Arduino/libraries/Utl
 arduino-cli compile --fqbn XMegaForArduino:avr:xmega32e5 --library . examples/Basics
 ```
 

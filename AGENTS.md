@@ -149,7 +149,14 @@ links itself in the same PR.
 - **One class template, two global objects**: `Timer<Traits>` in `src/xmega_timer/Timer.h`, and
   `tcc4` and `tcc5`, each with its traits in `Tcc4.h` and `Tcc5.h`. A compare channel is a
   specialization of the traits that names its pin and registers, so that a channel a timer lacks
-  fails to compile; a call that can refuse returns a `Status` or a `Result` with an `Error`.
+  fails to compile; a call that can refuse returns a `utl::Status` or a `utl::Result` with an
+  `Error`, the codes of the library's group of Utl's errors in `Error.h`, with their texts in
+  `Error.cpp`.
+- **Utl is the library it depends on**, in `extern/Utl` at the tag of the version
+  `library.properties` pins, which CMake checks; `prepare()` in `tools/project.sh` installs the
+  same version for the board. The bit class (coding-style.md H-9), the mark of a result that must
+  not be ignored and `Discard()` (FN-10) are Utl's, `utl::Bit`, `UTL_NODISCARD` and
+  `utl::Discard()`, by M-3; so is `utl::array`.
 - **TCC4 is off by default**, as the core's `tone()` and `analogWrite()` use it; the variant
   `tcc4` switches it on, in the tests and for the board. TCD5 is the core's `millis()` and is
   never offered.
@@ -158,4 +165,5 @@ links itself in the same PR.
   fixture fails in `SetUp()` otherwise.
 - **The mock of the registers**, `test/mock/avr/io.h`, has them in the order of avr-libc's
   `iox32e5.h`, and the masks by its names; it grows by what the library uses. CTRLGSET records
-  the commands and holds the direction. Nothing counts: a test sets CNT.
+  the commands and holds the direction. Nothing counts: a test sets CNT. `test/mock/Arduino.h`
+  holds the part of the core Utl takes, `Print` and `F()`.

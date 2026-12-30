@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /*
- * A Status XMEGATIMER_NODISCARD marks, dropped: the compiler has to say so in
+ * A Status UTL_NODISCARD marks, dropped: the compiler has to say so in
  * every standard the library is built in, as the macro may be another
  * attribute in each (FN-10).
  */
