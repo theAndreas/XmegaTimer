@@ -15,7 +15,7 @@ Status: `open`, `in progress`, `done`, `dropped` (with the reason in the item).
 | 3 | A new prescaler waits for BOTTOM as the period does | 1 | done | [#3](https://github.com/theAndreas/XmegaTimer/pull/3) |
 | 4 | Version 0.2.0: a namespace, constants for macros, the template's checks | 3 | done | [#7](https://github.com/theAndreas/XmegaTimer/pull/7) |
 | 5 | Run on an ATxmega32E5 | 1 | open | |
-| 6 | The API of AtmegaTimer where the timers are alike | 4 | open | |
+| 6 | The API of AtmegaTimer where the timers are alike | 4 | in progress | [#15](https://github.com/theAndreas/XmegaTimer/pull/15) |
 
 ### 1 On the template embedded-cpp-template
 
@@ -116,32 +116,62 @@ without `tone()`.
 
 ### 6 The API of AtmegaTimer where the timers are alike
 
-XmegaTimer 0.2.0 and AtmegaTimer 2.0.0 (its `PhaseCorrectPwm`) share their form: a class template
+XmegaTimer 0.2.0 and AtmegaTimer 0.4.0 (its `PhaseCorrectPwm`) share their form: a class template
 over traits, global timers, `Begin()`, `SetPeriod()`, `Start()`, `Resume()`, `AttachInterrupt()`,
 `DetachInterrupt()`, `Read()`, the PWM by a channel as template argument, a duty of 0 to 1023,
 `Status`, `Result` and `Error`. A sketch that only asks `IsOk()` moves from one to the other by
 its namespace and its timer. One that asks for an error, or keeps one as a number, does not:
 
+- `Status`, `Result` and `Discard()` are the library's own here and Utl's there, with
+  `utl::Status::Ok()` in place of `Error::kOk` and the texts of the errors by
+  `UseErrorMessages()`.
 - `Stop()` returns nothing here, a `Status` there, `Error::kNotRunning` when the timer does not
   run; `Discard(timer.Stop())` does not compile here.
 - `Start()` on a running timer starts it again from 0 here, and refuses with `Error::kRunning`
   there.
-- The errors differ: `kNotStarted` here, `kRunning` and `kNotRunning` there; and `kDutyOutOfRange`
-  and `kNoCallback` stand in the opposite order, so that the same error has another number.
+- The errors differ: `kOk` and `kNotStarted` here, `kRunning` and `kNotRunning` there; and
+  `kDutyOutOfRange` and `kNoCallback` stand in the opposite order, so that the same error has
+  another number.
 - The largest duty is `Timer<Traits>::kPwmDutyMax` here and `atmega_timer::kDutyMax` there, the
   same on every timer.
-- Before `Begin()` every call here refuses with `Error::kNotBegun` or does nothing, as the timer
-  may still be the core's; there, `Resume()` refuses with `kNotStopped` and `AttachInterrupt()`
-  takes the callback.
 - AtmegaTimer has `GetState()` and `GetCallback()`; XmegaTimer has neither.
 - The period is a `uint32_t` here, and the timer's `TimeType` there, which is narrower on Timer2.
 
-What stays apart, as the chips differ: the channels C and D of TC4, the mode `Ctc` of AtmegaTimer,
-and the name of the routine the interrupt calls.
+*Decided* (2026-12-30): XmegaTimer takes AtmegaTimer's API, in 0.3.0, as it is below 1.0 and may
+break its API in a minor version; AtmegaTimer stays as it is. Item by item:
 
-Open: which library changes, item by item. XmegaTimer is below 1.0 and may break its API in a
-minor version; AtmegaTimer would need a 3.0.0. Whether the shared part belongs in a library of its
-own, or in the template, is open with it.
+- `Status`, `Result`, `Discard()` and the texts of the errors from Utl 0.14.1, which a sketch
+  installs beside XmegaTimer from then on; its own `Status.h`, `Result.h`, `Bit.h` and
+  `attributes.h` go. This reverses the decision of 4, no dependency on Utl: libraries on Utl give a
+  sketch one kind of `Status`, the reason AtmegaTimer's roadmap gives. Utl has not been built
+  for the ATxmega32E5 yet; that it is comes first.
+- `Stop()` returns a `Status`, `Error::kNotRunning` on a timer that does not run, as every other
+  call that changes the state says what it refused.
+- `Start()` on a running timer refuses with `Error::kRunning`: a second `Start()` by mistake would
+  cut a period short without a word. A sketch that starts again writes `Stop()` and `Start()`.
+  TimerOne's `start()` starts again, which XmegaTimer then differs from.
+- The errors of AtmegaTimer, in its order: `kNotStarted` becomes `kNotRunning`, `kRunning` is new,
+  `kNoCallback` comes before `kDutyOutOfRange`. They are then the first eight of AtmegaTimer's,
+  with their numbers; its `kPointOutOfRange` and `kChannelTaken` are of its CTC, which XmegaTimer
+  has not.
+- `xmega_timer::kDutyMax` in place of `Timer<Traits>::kPwmDutyMax`, as the duty is the same on
+  every timer.
+- `GetState()` and `GetCallback()`, so that a sketch that asks them moves as well.
+- `Timer<Traits>::TimeType`, a `uint32_t` on both timers, which `Begin()` and `SetPeriod()` take.
 
-*Done when* each difference above is either gone, in both libraries, or named in both READMEs as
-what a sketch changes when it moves.
+What stays apart, as the chips differ, and is named in both READMEs as what a sketch changes when
+it moves:
+
+- Before `Begin()` every call here refuses with `Error::kNotBegun` or does nothing, as TCC4 may
+  still be the core's `tone()` and `analogWrite()`; there, `Resume()` refuses with `kNotStopped`,
+  `Read()` with `kNotRunning`, and `AttachInterrupt()` takes the callback.
+- `Read()` gives the time of a stopped timer here, from the direction the counter keeps; there it
+  refuses with `kNotRunning`, as it waits for a step of the counter to see its direction.
+- The channels C and D of TC4, the mode `Ctc` of AtmegaTimer, and the name of the routine the
+  interrupt calls.
+
+A library of its own for the part the two share, or the template, is not part of 6: Utl carries
+the types they share, and the timers differ in every register.
+
+*Done when* XmegaTimer 0.3.0 has the API above, `make check` passes, and both READMEs name what
+stays apart.
