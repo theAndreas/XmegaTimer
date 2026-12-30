@@ -27,7 +27,7 @@ using internal::ClockSelect;
 constexpr uint32_t kCyclesPerHalfMicrosecond{internal::kCyclesPerMicrosecond /
                                              2u};
 
-// The steps of a duty, from 0 to kPwmDutyMax: 10 bits.
+// The steps of a duty, from 0 to kDutyMax: 10 bits.
 constexpr uint32_t kDutySteps{1024u};
 
 // A prescaler: its clock select, and what it divides the clock by as a shift.
@@ -85,7 +85,7 @@ uint8_t SmallestPrescaler(uint32_t cycles) {
 }  // namespace
 
 template <typename Traits>
-utl::Status Timer<Traits>::Begin(uint32_t microseconds, Callback callback) {
+utl::Status Timer<Traits>::Begin(TimeType microseconds, Callback callback) {
   if (state_ != State::kNotBegun) {
     return Error::kBegunAlready;
   }
@@ -110,7 +110,7 @@ utl::Status Timer<Traits>::Begin(uint32_t microseconds, Callback callback) {
 }
 
 template <typename Traits>
-utl::Status Timer<Traits>::SetPeriod(uint32_t microseconds) {
+utl::Status Timer<Traits>::SetPeriod(TimeType microseconds) {
   // Before Begin() the timer may still be the core's, running analogWrite().
   if (state_ == State::kNotBegun) {
     return Error::kNotBegun;
@@ -209,7 +209,7 @@ void Timer<Traits>::DetachInterrupt() {
 }
 
 template <typename Traits>
-utl::Result<uint32_t> Timer<Traits>::Read() const {
+utl::Result<typename Timer<Traits>::TimeType> Timer<Traits>::Read() const {
   if (state_ == State::kNotBegun) {
     return Error::kNotBegun;
   }

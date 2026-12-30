@@ -39,6 +39,21 @@ TEST_F(TimerTest, IsNeitherCopiedNorMoved) {
   static_assert(!std::is_move_assignable_v<Tcc5>, "no move assigned");
 }
 
+TEST_F(TimerTest, CountsItsTimeInItsTimeTypeOf32Bits) {
+  static_assert(std::is_same_v<Tcc5::TimeType, uint32_t>, "32 bits");
+  static_assert(
+      std::is_same_v<decltype(Tcc5::kPeriodMax), Tcc5::TimeType const>,
+      "the longest period");
+  static_assert(
+      std::is_same_v<decltype(Tcc5::kDefaultPeriod), Tcc5::TimeType const>,
+      "the period Begin() takes by default");
+  static_assert(
+      std::is_same_v<decltype(tcc5.Read()), utl::Result<Tcc5::TimeType>>,
+      "the time Read() gives");
+}
+
+TEST_F(TimerTest, TakesADutyUpTo1023) { EXPECT_EQ(kDutyMax, 1023u); }
+
 TEST_F(TimerTest, BeginStopsAndResetsTheTimerAndSetsDualSlopeAtBottom) {
   // The core leaves the timer running for analogWrite().
   TCC5.CTRLA = TC45_CLKSEL_DIV64_gc;
@@ -651,8 +666,7 @@ TEST_F(TimerTest, EnablePwmBeforeBeginIsRefusedAndChangesNothing) {
 TEST_F(TimerTest, EnablePwmAboveTheLargestDutyIsRefusedAndChangesNothing) {
   ASSERT_EQ(tcc5.Begin(1000u), utl::Status::Ok());
 
-  EXPECT_EQ(tcc5.EnablePwm<Channel::kA>(Tcc5::kPwmDutyMax + 1u),
-            Error::kDutyOutOfRange);
+  EXPECT_EQ(tcc5.EnablePwm<Channel::kA>(kDutyMax + 1u), Error::kDutyOutOfRange);
 
   EXPECT_EQ(PORTC.DIRSET, 0u);
   EXPECT_EQ(Bits::ReadBitGroup(TCC5.CTRLE, TC5_CCAMODE_gm),
@@ -663,7 +677,7 @@ TEST_F(TimerTest, EnablePwmAboveTheLargestDutyIsRefusedAndChangesNothing) {
 TEST_F(TimerTest, EnablePwmOfTheLargestDutyIsTheWholePeriodBarOneStep) {
   ASSERT_EQ(tcc5.Begin(1000u), utl::Status::Ok());
 
-  EXPECT_EQ(tcc5.EnablePwm<Channel::kA>(Tcc5::kPwmDutyMax), utl::Status::Ok());
+  EXPECT_EQ(tcc5.EnablePwm<Channel::kA>(kDutyMax), utl::Status::Ok());
 
   EXPECT_EQ(TCC5.CCABUF, 15984u);
 }
@@ -696,7 +710,7 @@ TEST_F(TimerTest, SetPwmDutyAboveTheLargestIsRefusedAndChangesNothing) {
   ASSERT_EQ(tcc5.Begin(1000u), utl::Status::Ok());
   ASSERT_EQ(tcc5.EnablePwm<Channel::kB>(512u), utl::Status::Ok());
 
-  EXPECT_EQ(tcc5.SetPwmDuty<Channel::kB>(Tcc5::kPwmDutyMax + 1u),
+  EXPECT_EQ(tcc5.SetPwmDuty<Channel::kB>(kDutyMax + 1u),
             Error::kDutyOutOfRange);
 
   EXPECT_EQ(TCC5.CCBBUF, 8000u);

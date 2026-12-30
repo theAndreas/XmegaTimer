@@ -34,6 +34,13 @@ enum class Channel : uint8_t {
   kD  /*!< Channel D, TC4 only. */
 };
 
+/*!
+ * \brief The largest duty of a PWM, 100 %: 10 bits, as TimerOne offers. The
+ *        same on every timer, so that a sketch moves to another one without
+ *        changing its duties.
+ */
+constexpr uint16_t kDutyMax{1023u};
+
 namespace internal {
 
 // All timers of the XMEGA count in 16 bits.
@@ -99,17 +106,17 @@ enum class ClockSelect : uint8_t {
 template <typename Traits>
 class Timer {
  public:
-  /*! \brief The largest duty, 100 %: 10 bits, as TimerOne offers. */
-  static constexpr uint16_t kPwmDutyMax{1023u};
+  /*! \brief A time, in microseconds: a period, and what Read() gives. */
+  using TimeType = uint32_t;
 
   /*!
    * \brief The longest period, in microseconds: 2 * 65536 cycles at the largest
    *        prescaler, less one; 4194303 at 32 MHz.
    */
-  static constexpr uint32_t kPeriodMax{internal::kLongestPeriod - 1u};
+  static constexpr TimeType kPeriodMax{internal::kLongestPeriod - 1u};
 
   /*! \brief The period Begin() takes where none is given: 1 ms. */
-  static constexpr uint32_t kDefaultPeriod{1000u};
+  static constexpr TimeType kDefaultPeriod{1000u};
 
   /*!
    * \brief Makes a timer that is not begun.
@@ -149,7 +156,7 @@ class Timer {
    *         then. Error::kPeriodOutOfRange if the period is out of range; the
    *         timer is begun still, with a TOP of 0xFFFF and no prescaler.
    */
-  UTL_NODISCARD utl::Status Begin(uint32_t microseconds = kDefaultPeriod,
+  UTL_NODISCARD utl::Status Begin(TimeType microseconds = kDefaultPeriod,
                                   Callback callback = nullptr);
 
   /*!
@@ -171,7 +178,7 @@ class Timer {
    *         core's then; Error::kPeriodOutOfRange if the period is out of
    *         range. Nothing changes then.
    */
-  UTL_NODISCARD utl::Status SetPeriod(uint32_t microseconds);
+  UTL_NODISCARD utl::Status SetPeriod(TimeType microseconds);
 
   /*!
    * \brief Starts the timer from 0, with the period and the compare values
@@ -232,7 +239,7 @@ class Timer {
    * \return The time in microseconds; Error::kNotBegun before Begin(),
    *         Error::kNotRunning before Start().
    */
-  UTL_NODISCARD utl::Result<uint32_t> Read() const;
+  UTL_NODISCARD utl::Result<TimeType> Read() const;
 
   /*!
    * \brief Drives the pin of a compare channel with a PWM of `duty`.
@@ -242,9 +249,9 @@ class Timer {
    * registers.
    *
    * \tparam Which The compare channel.
-   * \param[in] duty 0 to kPwmDutyMax, the share of the period.
+   * \param[in] duty 0 to kDutyMax, the share of the period.
    * \return Error::kNotBegun before Begin(), Error::kDutyOutOfRange if the duty
-   *         is above kPwmDutyMax; nothing changes then.
+   *         is above kDutyMax; nothing changes then.
    */
   template <Channel Which>
   UTL_NODISCARD utl::Status EnablePwm(uint16_t duty) {
@@ -264,9 +271,9 @@ class Timer {
    *        so that a running PWM never sees half a period of each.
    *
    * \tparam Which The compare channel.
-   * \param[in] duty 0 to kPwmDutyMax, the share of the period.
+   * \param[in] duty 0 to kDutyMax, the share of the period.
    * \return Error::kNotBegun before Begin(), Error::kDutyOutOfRange if the duty
-   *         is above kPwmDutyMax; nothing changes then.
+   *         is above kDutyMax; nothing changes then.
    */
   template <Channel Which>
   UTL_NODISCARD utl::Status SetPwmDuty(uint16_t duty) {
@@ -274,7 +281,7 @@ class Timer {
     if (state_ == State::kNotBegun) {
       return Error::kNotBegun;
     }
-    if (duty > kPwmDutyMax) {
+    if (duty > kDutyMax) {
       return Error::kDutyOutOfRange;
     }
     StoreDuty(IndexOf(Which), duty, CompareChannel<Which>::Buffer());
