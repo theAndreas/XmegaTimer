@@ -77,6 +77,31 @@ if (status == xmega_timer::Error::kPeriodOutOfRange) {
 
 The compiler warns where a sketch drops one; `utl::Discard()` drops it on purpose.
 
+## Beside AtmegaTimer
+
+[AtmegaTimer](https://github.com/theAndreas/AtmegaTimer) is the same library for the Timer1 to
+Timer5 of the ATmega328P and ATmega2560. Both have the same calls, by the same names, with the same
+errors in the same order and by the same numbers, the `Status` and `Result` of Utl, `kDutyMax` of
+1023, `TimeType`, `GetState()` and `GetCallback()`: a sketch moves from one to the other by its
+namespace, `xmega_timer` or `atmega_timer`, and its timer. What it changes besides, as the chips
+differ:
+
+| | XmegaTimer | AtmegaTimer |
+|---|---|---|
+| The timers | `tcc4`, `tcc5` | `timer1` to `timer5`, and `timer1_ctc` and others in CTC |
+| The channels of a PWM | A and B, C and D on `tcc4` | A and B, B alone on Timer2, C on Timer3 to Timer5 of the ATmega2560 |
+| `TimeType` | 32 bits on both timers | its own on each timer, 16 bits on Timer2 from 8 MHz on |
+| `Stop()`, `Resume()`, `Read()` before `Begin()` | refused with `kNotBegun` | refused with `kNotRunning`, `kNotStopped`, `kNotRunning` |
+| `AttachInterrupt()` before `Begin()` | refused with `kNotBegun` | takes the callback |
+| `Read()` of a stopped timer | the time since the last overflow | refused with `kNotRunning` |
+| CTC, its toggle and compare points | none | `EnableToggle()`, `EnableCompare()`, `GetCount()` and their errors |
+
+Before `Begin()` every call here refuses, as TCC4 may still be the core's `tone()` and
+`analogWrite()` then. `Read()` of a stopped timer reads the direction the counter keeps, where
+AtmegaTimer, in phase correct PWM, has to wait for a step of it, which a stopped counter does not
+take. The function the
+interrupt calls, which is no sketch's to call, is `HandleOverflow()` here and `OnInterrupt()` there.
+
 ## From 0.1.0
 
 0.2.0 changes every name, on purpose: a sketch of 0.1.0 does not compile until it is changed,

@@ -15,7 +15,7 @@ Status: `open`, `in progress`, `done`, `dropped` (with the reason in the item).
 | 3 | A new prescaler waits for BOTTOM as the period does | 1 | done | [#3](https://github.com/theAndreas/XmegaTimer/pull/3) |
 | 4 | Version 0.2.0: a namespace, constants for macros, the template's checks | 3 | done | [#7](https://github.com/theAndreas/XmegaTimer/pull/7) |
 | 5 | Run on an ATxmega32E5 | 1 | open | |
-| 6 | The API of AtmegaTimer where the timers are alike | 4 | in progress | [#15](https://github.com/theAndreas/XmegaTimer/pull/15), [#16](https://github.com/theAndreas/XmegaTimer/pull/16), [#17](https://github.com/theAndreas/XmegaTimer/pull/17), [#18](https://github.com/theAndreas/XmegaTimer/pull/18), [#19](https://github.com/theAndreas/XmegaTimer/pull/19) |
+| 6 | The API of AtmegaTimer where the timers are alike | 4 | done | [#15](https://github.com/theAndreas/XmegaTimer/pull/15), [#16](https://github.com/theAndreas/XmegaTimer/pull/16), [#17](https://github.com/theAndreas/XmegaTimer/pull/17), [#18](https://github.com/theAndreas/XmegaTimer/pull/18), [#19](https://github.com/theAndreas/XmegaTimer/pull/19), [#20](https://github.com/theAndreas/XmegaTimer/pull/20), [AtmegaTimer#36](https://github.com/theAndreas/AtmegaTimer/pull/36) |
 
 ### 1 On the template embedded-cpp-template
 
@@ -178,3 +178,6 @@ the types they share, and the timers differ in every register.
 
 *Done when* XmegaTimer 0.3.0 has the API above, `make check` passes, and both READMEs name what
 stays apart.
+
+Both READMEs name it in [#20](https://github.com/theAndreas/XmegaTimer/pull/20) and
+[AtmegaTimer#36](https://github.com/theAndreas/AtmegaTimer/pull/36).
