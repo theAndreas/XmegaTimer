@@ -230,7 +230,7 @@ class Timer {
    * \brief Returns the time since the last overflow, to one timer tick.
    *
    * \return The time in microseconds; Error::kNotBegun before Begin(),
-   *         Error::kNotStarted before Start().
+   *         Error::kNotRunning before Start().
    */
   UTL_NODISCARD utl::Result<uint32_t> Read() const;
 

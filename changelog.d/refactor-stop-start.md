@@ -9,4 +9,4 @@ returns, or that starts a running timer again, has to change.
 - **`Start()` on a running timer refuses** with `Error::kRunning` and leaves it running, where it
   started it again from 0. `Stop()` and then `Start()` do that now.
 - **Two new errors**, `kRunning` and `kNotRunning`, after `kBegunAlready`: the errors after them
-  move up by two, `kPeriodOutOfRange` prints as `xmega_timer: 6`.
+  move up by two.
