@@ -148,9 +148,9 @@ break its API in a minor version; AtmegaTimer stays as it is. Item by item:
 - `Stop()` returns a `Status`, `Error::kNotRunning` on a timer that does not run, as every other
   call that changes the state says what it refused.
 - `Start()` on a running timer refuses with `Error::kRunning`: a second `Start()` by mistake would
-  cut a period short without a word. A sketch that starts again writes `Stop()` and `Start()`. Both
-  done in [#17](https://github.com/theAndreas/XmegaTimer/pull/17).
-  TimerOne's `start()` starts again, which XmegaTimer then differs from.
+  cut a period short without a word. A sketch that starts again writes `Stop()` and `Start()`.
+  TimerOne's `start()` starts again, which XmegaTimer then differs from. Both done in
+  [#17](https://github.com/theAndreas/XmegaTimer/pull/17).
 - The errors of AtmegaTimer, in its order: `kNotStarted` becomes `kNotRunning`, `kRunning` is new,
   `kNoCallback` comes before `kDutyOutOfRange`. They are then the first eight of AtmegaTimer's,
   with their numbers; its `kPointOutOfRange` and `kChannelTaken` are of its CTC, which XmegaTimer
