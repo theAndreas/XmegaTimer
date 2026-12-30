@@ -39,6 +39,21 @@ TEST_F(TimerTest, IsNeitherCopiedNorMoved) {
   static_assert(!std::is_move_assignable_v<Tcc5>, "no move assigned");
 }
 
+TEST_F(TimerTest, CountsItsTimeInItsTimeTypeOf32Bits) {
+  static_assert(std::is_same_v<Tcc5::TimeType, uint32_t>, "32 bits");
+  static_assert(
+      std::is_same_v<decltype(Tcc5::kPeriodMax), Tcc5::TimeType const>,
+      "the longest period");
+  static_assert(
+      std::is_same_v<decltype(Tcc5::kDefaultPeriod), Tcc5::TimeType const>,
+      "the period Begin() takes by default");
+  static_assert(
+      std::is_same_v<decltype(tcc5.Read()), utl::Result<Tcc5::TimeType>>,
+      "the time Read() gives");
+}
+
+TEST_F(TimerTest, TakesADutyUpTo1023) { EXPECT_EQ(kDutyMax, 1023u); }
+
 TEST_F(TimerTest, BeginStopsAndResetsTheTimerAndSetsDualSlopeAtBottom) {
   // The core leaves the timer running for analogWrite().
   TCC5.CTRLA = TC45_CLKSEL_DIV64_gc;
@@ -427,6 +442,28 @@ TEST_F(TimerTest, ResumeOfARunningTimerIsRefused) {
   EXPECT_EQ(ClockSelect(TCC5), TC45_CLKSEL_DIV1_gc);
 }
 
+TEST_F(TimerTest, GetStateFollowsTheLifeOfTheTimer) {
+  EXPECT_EQ(tcc5.GetState(), State::kNotBegun);
+  ASSERT_EQ(tcc5.Begin(1000u), utl::Status::Ok());
+  EXPECT_EQ(tcc5.GetState(), State::kIdle);
+  ASSERT_EQ(tcc5.Start(), utl::Status::Ok());
+  EXPECT_EQ(tcc5.GetState(), State::kRunning);
+  ASSERT_EQ(tcc5.Stop(), utl::Status::Ok());
+  EXPECT_EQ(tcc5.GetState(), State::kStopped);
+  ASSERT_EQ(tcc5.Resume(), utl::Status::Ok());
+  EXPECT_EQ(tcc5.GetState(), State::kRunning);
+}
+
+TEST_F(TimerTest, GetCallbackGivesTheFunctionTheInterruptCalls) {
+  EXPECT_EQ(tcc5.GetCallback(), nullptr);
+  ASSERT_EQ(tcc5.Begin(1000u, OnTick), utl::Status::Ok());
+  EXPECT_EQ(tcc5.GetCallback(), &OnTick);
+  ASSERT_EQ(tcc5.AttachInterrupt(OnOtherTick), utl::Status::Ok());
+  EXPECT_EQ(tcc5.GetCallback(), &OnOtherTick);
+  tcc5.DetachInterrupt();
+  EXPECT_EQ(tcc5.GetCallback(), nullptr);
+}
+
 TEST_F(TimerTest, AttachInterruptBeforeBeginIsRefused) {
   EXPECT_EQ(tcc5.AttachInterrupt(OnTick), Error::kNotBegun);
 
@@ -651,8 +688,7 @@ TEST_F(TimerTest, EnablePwmBeforeBeginIsRefusedAndChangesNothing) {
 TEST_F(TimerTest, EnablePwmAboveTheLargestDutyIsRefusedAndChangesNothing) {
   ASSERT_EQ(tcc5.Begin(1000u), utl::Status::Ok());
 
-  EXPECT_EQ(tcc5.EnablePwm<Channel::kA>(Tcc5::kPwmDutyMax + 1u),
-            Error::kDutyOutOfRange);
+  EXPECT_EQ(tcc5.EnablePwm<Channel::kA>(kDutyMax + 1u), Error::kDutyOutOfRange);
 
   EXPECT_EQ(PORTC.DIRSET, 0u);
   EXPECT_EQ(Bits::ReadBitGroup(TCC5.CTRLE, TC5_CCAMODE_gm),
@@ -663,7 +699,7 @@ TEST_F(TimerTest, EnablePwmAboveTheLargestDutyIsRefusedAndChangesNothing) {
 TEST_F(TimerTest, EnablePwmOfTheLargestDutyIsTheWholePeriodBarOneStep) {
   ASSERT_EQ(tcc5.Begin(1000u), utl::Status::Ok());
 
-  EXPECT_EQ(tcc5.EnablePwm<Channel::kA>(Tcc5::kPwmDutyMax), utl::Status::Ok());
+  EXPECT_EQ(tcc5.EnablePwm<Channel::kA>(kDutyMax), utl::Status::Ok());
 
   EXPECT_EQ(TCC5.CCABUF, 15984u);
 }
@@ -696,7 +732,7 @@ TEST_F(TimerTest, SetPwmDutyAboveTheLargestIsRefusedAndChangesNothing) {
   ASSERT_EQ(tcc5.Begin(1000u), utl::Status::Ok());
   ASSERT_EQ(tcc5.EnablePwm<Channel::kB>(512u), utl::Status::Ok());
 
-  EXPECT_EQ(tcc5.SetPwmDuty<Channel::kB>(Tcc5::kPwmDutyMax + 1u),
+  EXPECT_EQ(tcc5.SetPwmDuty<Channel::kB>(kDutyMax + 1u),
             Error::kDutyOutOfRange);
 
   EXPECT_EQ(TCC5.CCBBUF, 8000u);

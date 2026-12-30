@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /*
- * How GoogleTest prints an Error and a Status that an expectation did not
- * meet: as a sketch prints them, rather than as the bytes of an object.
+ * How GoogleTest prints an Error, a Status and a State that an expectation
+ * did not meet: as a sketch prints them, rather than as the bytes of an object.
  */
 
 #ifndef XMEGATIMER_TEST_PRINTERS_H_
@@ -19,6 +19,7 @@
 #include <string>
 
 #include "xmega_timer/Error.h"
+#include "xmega_timer/Timer.h"
 
 namespace xmega_timer {
 
@@ -46,6 +47,24 @@ inline std::string TextOf(utl::Status const& status) {
 // GoogleTest finds these by their name, in the namespace of the type.
 // NOLINTNEXTLINE(readability-identifier-naming)
 inline void PrintTo(Error error, std::ostream* out) { *out << TextOf(error); }
+
+// NOLINTNEXTLINE(readability-identifier-naming)
+inline void PrintTo(State state, std::ostream* out) {
+  switch (state) {
+    case State::kNotBegun:
+      *out << "not begun";
+      break;
+    case State::kIdle:
+      *out << "idle";
+      break;
+    case State::kRunning:
+      *out << "running";
+      break;
+    case State::kStopped:
+      *out << "stopped";
+      break;
+  }
+}
 
 }  // namespace xmega_timer
 

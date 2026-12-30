@@ -63,7 +63,7 @@ TEST_F(Tcc4Test, EnablePwmOnChannelCDrivesPc2) {
 TEST_F(Tcc4Test, EnablePwmOnChannelDDrivesPc3) {
   ASSERT_EQ(tcc4.Begin(1000u), utl::Status::Ok());
 
-  EXPECT_EQ(tcc4.EnablePwm<Channel::kD>(Tcc4::kPwmDutyMax), utl::Status::Ok());
+  EXPECT_EQ(tcc4.EnablePwm<Channel::kD>(kDutyMax), utl::Status::Ok());
 
   EXPECT_EQ(PORTC.DIRSET, PIN3_bm);
   EXPECT_EQ(Bits::ReadBitGroup(TCC4.CTRLE, TC4_CCDMODE_gm),
