@@ -98,7 +98,8 @@ differ:
 
 Before `Begin()` every call here refuses, as TCC4 may still be the core's `tone()` and
 `analogWrite()` then. `Read()` of a stopped timer reads the direction the counter keeps, where
-AtmegaTimer has to wait for a step of it, which a stopped counter does not take. The function the
+AtmegaTimer, in phase correct PWM, has to wait for a step of it, which a stopped counter does not
+take. The function the
 interrupt calls, which is no sketch's to call, is `HandleOverflow()` here and `OnInterrupt()` there.
 
 ## From 0.1.0
